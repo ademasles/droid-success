@@ -51,7 +51,7 @@ load_data <- function(cfg = read_config(), refresh = FALSE) {
   } else {
     download_data(cfg)
   }
-  d <- utils::read.csv(cfg$data_csv, na.strings = c("", "NA"), stringsAsFactors = FALSE)
+  d <- utils::read.csv(cfg$data_csv, na.strings = c("", "NA", "N/A"), stringsAsFactors = FALSE)
   d$success <- as.logical(d$success)
   d$matched <- as.logical(d$matched)
   d$immobile <- as.logical(d$immobile)

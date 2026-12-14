@@ -1,0 +1,22 @@
+```{r manque-load, include = FALSE}
+manque <- readRDS(file.path("..", "resultats", "manque.rds"))
+pct <- function(x) paste0(format(round(100 * x, 1), decimal.mark = ","), " %")
+num <- function(x) format(x, big.mark = " ")
+sm <- manque$success_by_missing
+```
+
+### Données manquantes
+
+Les variables de trajectoire sont complètes. Le manque porte sur les métadonnées : la catégorie de tâche manque pour `r num(sm$episodes[1])` épisodes (`r pct(sm$episodes[1] / manque$n)`), le laboratoire pour `r num(sm$episodes[3])` (`r pct(sm$episodes[3] / manque$n)`).
+
+Ce manque vient de notre construction des données. La catégorie de tâche n'existe que dans les fiches d'origine des auteurs, et nous les avons rattachées aux trajectoires. Elle manque exactement pour les épisodes que nous n'avons pas pu rattacher à une seule fiche.
+
+Le manque n'est pas MCAR (cours 5, slide 8/28). Il varie d'abord selon le laboratoire (figure). Il dépend aussi de la variable à expliquer : le taux de succès vaut `r pct(sm$success_rate[1])` quand la catégorie manque, contre `r pct(sm$success_rate[2])` sinon. Nous avons ajusté une régression logistique de l'indicateur de manque sur le laboratoire, la durée, la part du temps à l'arrêt et la distance parcourue. Ajouter le succès améliore nettement le modèle : l'AIC passe de `r num(round(manque$aic[["without"]]))` à `r num(round(manque$aic[["with"]]))`. À laboratoire et trajectoire égaux, un épisode réussi a `r format(round(manque$odds_ratio, 1), decimal.mark = ",")` fois plus de chances (en rapport de cotes) d'avoir sa catégorie manquante.
+
+Le succès est toujours observé. Les données ne permettent pas de dire si le manque dépend aussi de la catégorie elle-même, qui n'est pas observée : on ne peut pas trancher entre MAR et MNAR.
+
+Choix pour les modèles. Nous gardons les cas complets en laboratoire et en catégorie de tâche (slide 9/28), soit `r num(manque$n_complete)` épisodes après le retrait de GuptaLab. Nous ne codons pas le manque comme une modalité : comme il dépend du succès, une modalité « manquante » ferait entrer dans le modèle une information sur la réponse. La section 2 vérifie que ce choix ne change pas les conclusions (imputation).
+
+```{r manque-fig, echo = FALSE, out.width = "90%", fig.cap = "Part de la catégorie de tâche manquante par laboratoire, et taux de succès selon le manque."}
+knitr::include_graphics(file.path("..", "figures", "manque_par_labo.png"))
+```
