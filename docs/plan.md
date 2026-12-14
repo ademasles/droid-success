@@ -46,7 +46,7 @@ Si on prend du retard, on coupe dans cet ordre :
 2. le GAM réduit à deux ou trois effets lisses ;
 3. les tests multiples, résumés en un tableau en annexe.
 
-On ne coupe jamais : T05 découpage, T09 étude du manque, T10 et T11 modèles logistiques, T16 évaluation sur le test, la section sur le modèle retenu, la déclaration d'usage de l'IA.
+On ne coupe jamais : T05 découpage, T09 étude du manque, T10 et T11 modèles logistiques, T16 évaluation sur le test, la section sur le modèle retenu.
 
 L'inférence de réseaux est abandonnée : elle ne répond à aucune des trois rubriques demandées.
 
