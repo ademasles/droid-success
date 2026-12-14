@@ -14,8 +14,14 @@ train <- m[!m$is_test, ]
 smooth_vars <- c("idle_frac", "cmd_grip_sd", "duration_s", "mean_speed", "grip_changes")
 
 f_linear <- stats::reformulate(c(smooth_vars, "task_category", "s(lab, bs = \"re\")"), "success")
+# k doubled (20) for mean_speed and grip_changes: with the default k = 10, gam.check gave a
+# k-index of 0.94 (p = 0.005) for both.
+k_of <- c(idle_frac = 10, cmd_grip_sd = 10, duration_s = 10, mean_speed = 20, grip_changes = 20)
 f_smooth <- stats::reformulate(
-  c(sprintf("s(%s)", smooth_vars), "task_category", "s(lab, bs = \"re\")"), "success"
+  c(
+    sprintf("s(%s, k = %d)", smooth_vars, k_of[smooth_vars]), "task_category",
+    "s(lab, bs = \"re\")"
+  ), "success"
 )
 
 fit_gam <- function(f) {
