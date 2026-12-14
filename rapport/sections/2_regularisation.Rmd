@@ -1,0 +1,30 @@
+```{r reg-load, include = FALSE}
+reg <- readRDS(file.path("..", "resultats", "regularisation.rds"))
+dec <- function(x, k = 3) format(round(x, k), decimal.mark = ",", nsmall = k)
+num <- function(x) format(x, big.mark = " ")
+res <- reg$results
+row_of <- function(model, rule) res[res$model == model & res$lambda_rule == rule, ]
+ref <- reg$reference
+```
+
+### Régression logistique pénalisée
+
+Nous ajustons une régression logistique pénalisée (cours 3, slide 39/43) sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par opérateur.
+
+Ici, la pénalisation ne sert pas à traiter un cas $n \ll p$ : il y a bien plus d'épisodes que de variables. Elle sert à gérer la forte corrélation entre variables, par exemple entre la position mesurée d'une articulation et sa position commandée (slides 13/43 et 20/43 pour le ridge, 38/43 pour l'elastic-net).
+
+```{r reg-table, echo = FALSE}
+tab <- rbind(
+  data.frame(modele = c("Constant", "Laboratoire + tâche"), lambda = "", variables = "",
+    entropie = dec(ref$cross_entropy), erreur = dec(ref$error_rate), auc = dec(ref$auc)),
+  data.frame(modele = paste(res$model, res$lambda_rule), lambda = format(signif(res$lambda, 2)),
+    variables = res$nonzero, entropie = dec(res$cross_entropy), erreur = dec(res$error_rate),
+    auc = dec(res$auc))
+)
+knitr::kable(tab, col.names = c("Modèle", "lambda", "Coef. non nuls", "Entropie croisée", "Erreur", "AUC"),
+  caption = "Validation croisée par opérateur (moyenne sur les 5 plis).")
+```
+
+Le laboratoire et la tâche seuls font moins bien que le modèle constant. Les variables de trajectoire, au contraire, apportent beaucoup : avec $\lambda$ minimisant l'erreur de validation croisée, le lasso descend à une entropie croisée de `r dec(row_of("lasso", "lambda.min")$cross_entropy)`, contre `r dec(ref$cross_entropy[1])` pour le modèle constant, avec une AUC de `r dec(row_of("lasso", "lambda.min")$auc, 2)`. Il garde `r row_of("lasso", "lambda.min")$nonzero` coefficients.
+
+La règle « un écart-type » choisit un $\lambda$ bien plus grand, et le lasso ne garde alors que deux variables : la part du temps à l'arrêt (effet négatif) et l'écart-type de l'ouverture commandée de la pince (effet positif). L'erreur de validation croisée varie beaucoup d'un pli à l'autre, parce que les taux de succès diffèrent beaucoup entre opérateurs. L'écart-type est donc grand, et cette règle pénalise trop.
