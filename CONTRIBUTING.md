@@ -25,12 +25,14 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Une règle ne chang
 - Les données brutes ne sont jamais modifiées. Toute transformation passe par `R/donnees.R`.
 - Le découpage entre apprentissage et test est figé le 15/12, avant tout modèle. Les fichiers qui le décrivent sont versionnés.
 - L'échantillon de test est évalué une seule fois, le 18/12 au soir, avec les modèles déjà choisis. Personne ne l'ouvre avant.
-- `reward_sum` et `instr_present` ne sont jamais des variables explicatives. Un test automatique le vérifie.
+- `reward_sum` et `instr_present` ne sont jamais des variables explicatives. L'opérateur, le lieu et la scène non plus : ils servent au découpage. Un test automatique le vérifie.
+- Tous les modèles utilisent les mêmes lignes et les mêmes variables, données par `model_data()`.
+- Tous les modèles sont comparés avec le même critère, fixé dans T05, et au modèle constant.
 
 ## Git et GitHub
 
 - `main` est protégée : on n'y pousse jamais directement. Chaque tâche a sa branche, nommée `prenom/tache`, par exemple `nadim/t07-tests-multiples`.
-- Une pull request par tâche. L'autre membre la relit et l'approuve. Les tests automatiques doivent passer. On fusionne en « squash ».
+- Une pull request par tâche. L'autre membre la relit (délai plus bas). Les tests automatiques doivent passer. On fusionne en « squash ».
 - Messages de commit courts, à l'impératif, en anglais, avec le numéro de tâche : `T07: add Holm and BH adjustments`.
 - Une issue GitHub par fiche de tâche, avec son responsable et son échéance. Un jalon GitHub par jalon du calendrier.
 - Avant de pousser : `styler`, `lintr` et `testthat` passent en local (`Rscript verifier.R`). `pre-commit` le fait à chaque commit ; si son installation bloque sous Windows, on s'en passe : la CI fait foi.
@@ -38,7 +40,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Une règle ne chang
 ## Communication et délais
 
 - Canal unique pour le projet (à choisir le 14/12, par exemple WhatsApp ou Discord). Ce qui est décidé est noté dans `docs/decisions.md`, avec la date.
-- Points d'étape de 20 minutes en visio, chaque soir à 18 h du 15/12 au 20/12. On y passe en revue les issues ouvertes.
-- Une pull request est relue dans la demi-journée.
+- Points d'étape de 15 minutes en visio les 16/12, 18/12 et 20/12 à 18 h. Les autres jours, un message le soir : fait, à faire, bloqué.
+- Une pull request est relue dans les 3 heures. Passé ce délai, son auteur la fusionne si la CI passe, et la relecture se fait après coup.
 - Qui prévoit d'être en retard sur une échéance le dit dès qu'il le sait, avec une nouvelle date.
 - Une tâche est finie quand ses critères de fin sont remplis, que sa pull request est fusionnée et que son paragraphe du rapport est écrit.

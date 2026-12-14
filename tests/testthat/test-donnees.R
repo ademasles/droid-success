@@ -11,9 +11,19 @@ test_that("there are 74 quantitative explanatory variables", {
   expect_length(quantitative_vars(d), 74)
 })
 
-test_that("leaks and identifiers are never explanatory", {
+test_that("leaks, identifiers and grouping variables are never explanatory", {
   x <- explanatory_vars(d)
-  expect_false(any(c(leak_cols, id_cols, "success") %in% x))
+  expect_length(x, 76)
+  expect_false(any(c(leak_cols, id_cols, group_cols, "success") %in% x))
+})
+
+test_that("model_data keeps complete cases on lab and task_category", {
+  m <- model_data(d)
+  expect_false(anyNA(m$lab))
+  expect_false(anyNA(m$task_category))
+  expect_lt(nrow(m), nrow(d))
+  expect_equal(nrow(model_data(d, complete_cases = FALSE)), nrow(d))
+  expect_false(anyNA(m[quantitative_vars(d)]))
 })
 
 test_that("the success rate is the one of the full data", {

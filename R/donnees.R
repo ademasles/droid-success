@@ -3,8 +3,15 @@
 # Columns that reveal the outcome: never explanatory variables.
 leak_cols <- c("reward_sum", "instr_present", "instr1")
 
-# Identifiers and grouping variables: not explanatory variables either.
+# Identifiers: not explanatory variables either.
 id_cols <- c("ep", "scene", "date", "matched")
+
+# Grouping variables: used to split the data, never explanatory (the test set holds
+# collectors never seen in training, so their levels would be unknown to a model).
+group_cols <- c("collector", "building", "scene")
+
+# Qualitative explanatory variables.
+qualitative_vars <- c("lab", "task_category")
 
 factor_cols <- c("lab", "building", "collector", "task_category")
 
@@ -64,9 +71,25 @@ quantitative_vars <- function(d) {
   setdiff(num, c("T", id_cols, leak_cols))
 }
 
-# Explanatory variables: quantitative + qualitative, never the leaks or the identifiers.
+# Explanatory variables: 74 quantitative + lab + task_category; never the leaks, the
+# identifiers or the grouping variables.
 explanatory_vars <- function(d) {
-  c(quantitative_vars(d), factor_cols)
+  c(quantitative_vars(d), qualitative_vars)
+}
+
+# The table every model uses: same rows, same variables. By default, complete cases on
+# lab and task_category (decision of task T09): a "missing" level would leak the outcome,
+# because the matching to the original metadata used success as a key.
+# `collector` is kept only to build the folds and the test set.
+model_data <- function(d, complete_cases = TRUE) {
+  keep <- rep(TRUE, nrow(d))
+  if (complete_cases) {
+    keep <- !is.na(d$lab) & !is.na(d$task_category)
+  }
+  out <- d[keep, c("ep", "success", "collector", "immobile", explanatory_vars(d))]
+  out <- droplevels(out)
+  rownames(out) <- NULL
+  out
 }
 
 check_data <- function(d) {
