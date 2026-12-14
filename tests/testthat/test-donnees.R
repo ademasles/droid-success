@@ -22,7 +22,8 @@ test_that("model_data keeps complete cases on lab and task_category", {
   expect_false(anyNA(m$lab))
   expect_false(anyNA(m$task_category))
   expect_lt(nrow(m), nrow(d))
-  expect_equal(nrow(model_data(d, complete_cases = FALSE)), nrow(d))
+  all_rows <- model_data(d, complete_cases = FALSE, min_collectors_per_lab = 0)
+  expect_equal(nrow(all_rows), nrow(d))
   expect_false(anyNA(m[quantitative_vars(d)]))
 })
 

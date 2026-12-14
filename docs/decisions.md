@@ -2,6 +2,14 @@
 
 Une entrée par décision, la plus récente en haut : date, décision, raison, qui.
 
+## 14/12/2026 (T05)
+
+- Découpage figé dans `splits/` : 38 opérateurs en test (13 612 démonstrations, 20 % des lignes de `model_data()`), le reste en 5 plis par opérateur. Ne plus régénérer.
+- Chaque laboratoire garde au moins deux opérateurs en apprentissage, dans deux plis différents. Sinon un modèle avec effet laboratoire ne pourrait pas prédire le pli qui contient le seul opérateur du laboratoire.
+- GuptaLab est retiré de `model_data()` : un seul opérateur, son effet ne se sépare pas de celui de l'opérateur. Il reste 68 069 démonstrations, 12 laboratoires, 80,0 % de succès.
+- Le pli 1 ne contient que 4 opérateurs mais 26 % des lignes : un opérateur a 16 661 démonstrations à lui seul. C'est inévitable avec un découpage par opérateur.
+- Critère commun : entropie croisée moyenne (−loglik / n, la perte de la régression logistique pénalisée du cours 3), calculée sur chaque pli puis moyennée. Sont aussi rapportés le taux d'erreur au seuil 0,5 et l'AUC (TP4). Référence : modèle constant.
+
 ## 14/12/2026
 
 - Sujet : DROID, unité = démonstration, Y = succès. Jeu complet (95 603 démonstrations). Anton et Nadim.

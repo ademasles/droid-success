@@ -80,12 +80,20 @@ explanatory_vars <- function(d) {
 # The table every model uses: same rows, same variables. By default, complete cases on
 # lab and task_category (decision of task T09): a "missing" level would leak the outcome,
 # because the matching to the original metadata used success as a key.
+# Labs with a single collector are left out: their effect cannot be told apart from the
+# collector's, and a fold by collector would leave them unseen (GuptaLab).
 # `collector` is kept only to build the folds and the test set.
-model_data <- function(d, complete_cases = TRUE) {
+model_data <- function(d, complete_cases = TRUE, min_collectors_per_lab = 2) {
   keep <- rep(TRUE, nrow(d))
   if (complete_cases) {
     keep <- !is.na(d$lab) & !is.na(d$task_category)
   }
+  n_coll <- tapply(
+    as.character(d$collector[keep]), as.character(d$lab[keep]),
+    function(x) length(unique(x))
+  )
+  small_labs <- names(n_coll)[n_coll < min_collectors_per_lab]
+  keep <- keep & !(as.character(d$lab) %in% small_labs)
   out <- d[keep, c("ep", "success", "collector", "immobile", explanatory_vars(d))]
   out <- droplevels(out)
   rownames(out) <- NULL
