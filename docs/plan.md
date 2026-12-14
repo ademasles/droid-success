@@ -6,7 +6,7 @@ date: "14 décembre 2026 (rendu du rapport le 21 décembre)"
 
 Ce document organise le projet du 14 décembre 2026 au rendu du rapport, le lundi 21 décembre. Il contient les consignes, le calendrier, le contrat de travail commun, la description du dépôt git et une fiche par tâche. Il est versionné dans le dépôt sous `docs/plan.md`.
 
-## 1. Consignes et hypothèses
+## 1. Consignes
 
 Consignes de la professeure (14/12) :
 
