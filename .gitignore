@@ -1,0 +1,33 @@
+# Data and everything that can be recomputed from it
+data/
+resultats/
+figures/
+*.rds
+*.csv.gz
+!tests/testthat/fixtures/*.csv
+
+# knitr and report build
+*_cache/
+cache/
+rapport/*.md
+rapport/*.pdf
+rapport/*.typ
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/staging/
+renv/local/
+
+# Secrets and local overrides
+.env
+.env.*
+.Renviron
+
+# Editors / OS
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
