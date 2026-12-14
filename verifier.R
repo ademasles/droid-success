@@ -1,6 +1,6 @@
 # Checks run before every push and in CI: style, lint, tests.
 # Usage: Rscript verifier.R   (or source("verifier.R") in an R session)
-files <- list.files(c("R", "analyses", "tests"),
+files <- list.files(c("R", "analyses", "scripts", "tests"),
   pattern = "\\.R$", recursive = TRUE,
   full.names = TRUE
 )
