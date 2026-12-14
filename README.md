@@ -3,7 +3,7 @@
 Qu'est-ce qui distingue un épisode robotique réussi d'un échec ?
 Projet du cours « Statistics for high dimensional data » (A. Gégout-Petit, M2 IMSD), Anton Demasles et Nadim Harrek. Rapport rendu le 21 décembre 2026, soutenance prévue le 4 janvier 2027.
 
-Données : DROID 1.0.1 (Khazatsky et al., RSS 2024), 95 603 épisodes, 74 variables de trajectoire et 4 variables qualitatives. Le dictionnaire des données est joint à la release `donnees-v1`.
+Données : DROID 1.0.1 (Khazatsky et al., RSS 2024), 95 603 épisodes, 74 variables de trajectoire et 4 variables qualitatives. Le dictionnaire des données est joint à la release `data-v1`.
 
 ## Installation
 

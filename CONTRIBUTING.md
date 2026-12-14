@@ -21,7 +21,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Une règle ne chang
 
 ## Données
 
-- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`donnees-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt est public : le script télécharge le fichier directement, sans compte.
+- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`data-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt est public : le script télécharge le fichier directement, sans compte.
 - Les données brutes ne sont jamais modifiées. Toute transformation passe par `R/donnees.R`.
 - Le découpage entre apprentissage et test est figé le 15/12, avant tout modèle. Les fichiers qui le décrivent sont versionnés.
 - L'échantillon de test est évalué une seule fois, le 18/12 au soir, avec les modèles déjà choisis. Personne ne l'ouvre avant.

@@ -72,7 +72,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Il est copié dans 
 
 ### Données
 
-- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`donnees-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt est public : le script télécharge le fichier directement, sans compte.
+- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`data-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt est public : le script télécharge le fichier directement, sans compte.
 - Les données brutes ne sont jamais modifiées. Toute transformation passe par `R/donnees.R`.
 - Le découpage entre apprentissage et test est figé le 15/12, avant tout modèle. Les fichiers qui le décrivent sont versionnés.
 - L'échantillon de test est évalué une seule fois, le 18/12 au soir, avec les modèles déjà choisis. Personne ne l'ouvre avant.
@@ -127,7 +127,7 @@ Règles du dépôt :
 - `.gitattributes` force les fins de ligne LF : nous travaillons sous Windows et les différences de fin de ligne rendent les diff illisibles.
 - `pre-commit` refuse les fichiers de plus de 2 Mo et lance `styler` et `lintr`.
 - GitHub Actions lance `lintr` et `testthat` à chaque pull request, sur l'échantillon versionné de 1 000 lignes (`tests/testthat/fixtures/droid_echantillon.csv`). Le jeu complet n'est pas nécessaire pour la CI.
-- La release `donnees-v1` contient `droid_complet.csv.gz` (26 Mo), son empreinte et le dictionnaire des données.
+- La release `data-v1` contient `droid_complet.csv.gz` (26 Mo), son empreinte et le dictionnaire des données.
 - Au gel du code (18/12), tag `v1.0`. La release `v1.0` contient ensuite le rapport PDF.
 
 ## 5. Fiches de tâches
@@ -156,7 +156,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 - Objectif : chacun obtient exactement le même jeu, sans le mettre dans git.
 - Responsable : Anton. Relecteur : Nadim. Échéance : 14/12.
 - Déjà fait : `R/donnees.R` (téléchargement, vérification de l'empreinte SHA-256, types, contrôles, cache `data/droid.rds`), échantillon versionné de 1 000 lignes, 19 tests.
-- Reste : créer la release `donnees-v1` avec `droid_complet.csv.gz`, le fichier exact de `projet/donnees/` (sinon l'empreinte ne correspond pas), et le dictionnaire des données.
+- Reste : créer la release `data-v1` avec `droid_complet.csv.gz`, le fichier exact de `projet/donnees/` (sinon l'empreinte ne correspond pas), et le dictionnaire des données.
 - Fin : `Rscript analyses/00_preparer_donnees.R` affiche 95 603 épisodes sur les deux machines.
 
 ### T04. Installation chez Nadim

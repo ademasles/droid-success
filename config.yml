@@ -1,7 +1,7 @@
 default:
   seed: 42
   data_repo: "ademasles/droid-success"
-  data_tag: "donnees-v1"
+  data_tag: "data-v1"
   data_sha256: "f387e15476917bed1bd5423455a7750c3c0e534711a3135a224e1b517ace8b4c"
   data_csv: "data/droid_complet.csv.gz"
   data_rds: "data/droid.rds"
