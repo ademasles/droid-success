@@ -1,11 +1,12 @@
 # Contrat commun
 
-Ce contrat est signé par les deux membres le 14/12. Une règle ne change que si les deux sont d'accord, et le changement est noté dans `docs/decisions.md`.
+Ce contrat est signé par les deux membres le 14/12 au soir. Une règle ne change que si les deux sont d'accord, et le changement est noté dans `docs/decisions.md`.
 
 ## Contenu
 
 - On n'utilise que des méthodes et des formules du cours. Quand on cite une formule dans le rapport, on note la diapositive d'où elle vient. Si une notion n'est pas dans le cours, on ne l'ajoute pas.
 - On n'ajoute pas d'analyse en dehors des questions de la fiche du projet.
+- Le rapport est écrit par nous. Chacun note au fil du projet les tâches où il a utilisé une IA : le rapport doit le déclarer (consigne de la professeure).
 - Le rapport est en français, en phrases courtes. Le code, les noms de variables et les messages de commit sont en anglais.
 
 ## Code R
@@ -20,10 +21,10 @@ Ce contrat est signé par les deux membres le 14/12. Une règle ne change que si
 
 ## Données
 
-- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`donnees-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt étant privé, le téléchargement passe par `gh`.
+- Aucune donnée dans git. Le jeu complet est publié une fois comme pièce jointe d'une release GitHub (`donnees-v1`). Son empreinte SHA-256 est dans `config.yml`, et le chargement s'arrête si le fichier ne correspond pas. Le dépôt est public : le script télécharge le fichier directement, sans compte.
 - Les données brutes ne sont jamais modifiées. Toute transformation passe par `R/donnees.R`.
-- Le découpage entre apprentissage et test est figé le 16/12, avant tout modèle. Les fichiers qui le décrivent sont versionnés.
-- L'échantillon de test est évalué une seule fois, le 30/12, avec les modèles déjà choisis. Personne ne l'ouvre avant.
+- Le découpage entre apprentissage et test est figé le 15/12, avant tout modèle. Les fichiers qui le décrivent sont versionnés.
+- L'échantillon de test est évalué une seule fois, le 18/12 au soir, avec les modèles déjà choisis. Personne ne l'ouvre avant.
 - `reward_sum` et `instr_present` ne sont jamais des variables explicatives. Un test automatique le vérifie.
 
 ## Git et GitHub
@@ -37,7 +38,7 @@ Ce contrat est signé par les deux membres le 14/12. Une règle ne change que si
 ## Communication et délais
 
 - Canal unique pour le projet (à choisir le 14/12, par exemple WhatsApp ou Discord). Ce qui est décidé est noté dans `docs/decisions.md`, avec la date.
-- Points d'étape de 30 minutes en visio : 20/12, 23/12, 29/12 et 2/01, à 18 h. On y passe en revue les issues ouvertes.
-- Une pull request est relue dans les 24 heures.
-- Qui prévoit d'être en retard sur une échéance le dit au moins 24 heures avant, avec une nouvelle date.
+- Points d'étape de 20 minutes en visio, chaque soir à 18 h du 15/12 au 20/12. On y passe en revue les issues ouvertes.
+- Une pull request est relue dans la demi-journée.
+- Qui prévoit d'être en retard sur une échéance le dit dès qu'il le sait, avec une nouvelle date.
 - Une tâche est finie quand ses critères de fin sont remplis, que sa pull request est fusionnée et que son paragraphe du rapport est écrit.

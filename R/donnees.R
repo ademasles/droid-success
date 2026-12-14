@@ -8,23 +8,16 @@ id_cols <- c("ep", "scene", "date", "matched")
 
 factor_cols <- c("lab", "building", "collector", "task_category")
 
-# The repository is private, so the release asset is fetched with the GitHub CLI (`gh`),
-# which uses the account already signed in (`gh auth login` once).
+# The repository is public: the release asset is downloaded directly, no account needed.
 download_data <- function(cfg = read_config()) {
   dest <- cfg$data_csv
   if (!file.exists(dest)) {
     dir.create(dirname(dest), showWarnings = FALSE, recursive = TRUE)
-    if (!nzchar(Sys.which("gh"))) {
-      stop(
-        "Install the GitHub CLI and run `gh auth login`, or download ", basename(dest),
-        " from release ", cfg$data_tag, " of ", cfg$data_repo, " into ", dirname(dest), "."
-      )
-    }
-    status <- system2("gh", c(
-      "release", "download", cfg$data_tag, "--repo", cfg$data_repo,
-      "--pattern", basename(dest), "--dir", dirname(dest)
-    ))
-    if (status != 0) stop("gh release download failed")
+    url <- sprintf(
+      "https://github.com/%s/releases/download/%s/%s",
+      cfg$data_repo, cfg$data_tag, basename(dest)
+    )
+    utils::download.file(url, dest, mode = "wb")
   }
   check_sha256(dest, cfg$data_sha256)
   invisible(dest)
