@@ -98,7 +98,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Il est copié dans 
 
 ## 4. Dépôt git
 
-Dépôt GitHub public `droid-success` (<https://github.com/ademasles/droid-success>), créé par Anton, avec Nadim comme collaborateur. Le squelette y est poussé et la CI passe. Il a été testé : `verifier.R` passe (19 tests) sur l'échantillon, et le chargement du jeu complet donne 95 603 démonstrations, 74 variables quantitatives et une empreinte conforme.
+Dépôt GitHub public `droid-success` (<https://github.com/ademasles/droid-success>), créé par Anton, avec Nadim comme collaborateur. Le squelette y est poussé et la CI passe. Il a été testé : `verifier.R` passe (19 tests) sur l'échantillon, et le chargement du jeu complet donne 95 603 épisodes, 74 variables quantitatives et une empreinte conforme.
 
 ```
 droid-success/
@@ -157,7 +157,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 - Responsable : Anton. Relecteur : Nadim. Échéance : 14/12.
 - Déjà fait : `R/donnees.R` (téléchargement, vérification de l'empreinte SHA-256, types, contrôles, cache `data/droid.rds`), échantillon versionné de 1 000 lignes, 19 tests.
 - Reste : créer la release `donnees-v1` avec `droid_complet.csv.gz`, le fichier exact de `projet/donnees/` (sinon l'empreinte ne correspond pas), et le dictionnaire des données.
-- Fin : `Rscript analyses/00_preparer_donnees.R` affiche 95 603 démonstrations sur les deux machines.
+- Fin : `Rscript analyses/00_preparer_donnees.R` affiche 95 603 épisodes sur les deux machines.
 
 ### T04. Installation chez Nadim
 
@@ -167,11 +167,11 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 
 ### T05. Découpage apprentissage, test et plis
 
-- Objectif : un échantillon de test et des plis de validation croisée qui respectent la dépendance entre démonstrations d'un même opérateur.
+- Objectif : un échantillon de test et des plis de validation croisée qui respectent la dépendance entre épisodes d'un même opérateur.
 - Responsable : Anton. Relecteur : Nadim. Échéance : 15/12.
 - Chapitre : sélection de modèle (validation croisée).
-- Méthode : on tire les opérateurs dans un ordre aléatoire (graine du `config.yml`) et on les met dans le test tant que le test reste sous 20 % des démonstrations et que chaque laboratoire garde au moins un opérateur en apprentissage (GuptaLab n'en a qu'un). Le reste est réparti en 5 plis par opérateur, de tailles proches.
-- Critère commun, fixé ici pour tous les modèles : la déviance de validation croisée (l'entropie croisée du cours) et l'AUC (comme en TP3), à vérifier sur les slides. Le taux d'erreur seul ne suffit pas : prédire « succès » partout donne déjà 17,5 % d'erreur. Chaque tableau compare au modèle constant.
+- Méthode : on tire les opérateurs dans un ordre aléatoire (graine du `config.yml`) et on les met dans le test tant que le test reste sous 20 % des épisodes et que chaque laboratoire garde au moins un opérateur en apprentissage (GuptaLab n'en a qu'un). Le reste est réparti en 5 plis par opérateur, de tailles proches.
+- Critère commun, fixé ici pour tous les modèles : l'entropie croisée moyenne (log-loss) en validation croisée, la perte du cours 3 et l'AUC (comme en TP3), à vérifier sur les slides. Le taux d'erreur seul ne suffit pas : prédire « succès » partout donne déjà 17,5 % d'erreur. Chaque tableau compare au modèle constant.
 - `model_data()` (déjà dans `R/donnees.R`) donne à tous les modèles les mêmes lignes (choix de T09) et les mêmes variables (74 quantitatives, laboratoire, catégorie de tâche).
 - Sorties : `splits/operateurs_test.txt`, `splits/plis_cv.csv`, tableau qui compare les plis et le test (taille, taux de succès, laboratoires), `R/evaluation.R` avec le critère et le modèle constant.
 - Fin : fusionné dans `main` le 15/12 au soir, avant toute pull request de modélisation ; un test vérifie qu'aucun opérateur n'est à la fois en apprentissage et en test, et que chaque laboratoire est présent en apprentissage.
@@ -181,7 +181,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 - Objectif : la rubrique « descriptif du jeu de données et de la variable à expliquer ».
 - Responsable : Nadim. Relecteur : Anton. Échéance : 15/12.
 - Entrées : `load_data()`, jeu d'apprentissage seulement.
-- Sorties : `analyses/01_description.R` ; effectifs et taux de succès par laboratoire et catégorie de tâche ; distributions de quelques indicateurs globaux selon le succès ; corrélations des 74 variables ; démonstrations immobiles.
+- Sorties : `analyses/01_description.R` ; effectifs et taux de succès par laboratoire et catégorie de tâche ; distributions de quelques indicateurs globaux selon le succès ; corrélations des 74 variables ; épisodes immobiles.
 - Fin : section 1 du rapport en brouillon, deux pages et trois figures au plus.
 
 ### T07. Tests multiples
@@ -189,7 +189,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 - Objectif : quelles variables quantitatives diffèrent entre succès et échec, en contrôlant les erreurs.
 - Responsable : Nadim. Relecteur : Anton. Échéance : 16/12.
 - Chapitre : tests multiples (FWER, FDR).
-- Méthode : un test par variable (74 tests), correction de Bonferroni ou Holm pour le FWER et de Benjamini-Hochberg pour le FDR. Avec environ 76 000 démonstrations d'apprentissage, presque tout sera significatif : on présente aussi la taille des différences.
+- Méthode : un test par variable (74 tests), correction de Bonferroni ou Holm pour le FWER et de Benjamini-Hochberg pour le FDR. Avec environ 76 000 épisodes d'apprentissage, presque tout sera significatif : on présente aussi la taille des différences.
 - Sorties : `analyses/02_tests_multiples.R`, tableau des p-valeurs brutes et corrigées.
 - Fin : un paragraphe dans la section 1, le tableau complet en annexe.
 
@@ -204,9 +204,9 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 
 ### T09. Étude du manque
 
-- Objectif : décrire le mécanisme du manque de `task_category` et de `lab`, et décider quelles démonstrations entrent dans les modèles.
+- Objectif : décrire le mécanisme du manque de `task_category` et de `lab`, et décider quels épisodes entrent dans les modèles.
 - Responsable : Anton. Relecteur : Nadim. Échéances : décision sur les lignes le 15/12 au soir, description le 16/12.
-- Décision recommandée (déjà codée par défaut dans `model_data()`) : cas complets sur le laboratoire et la catégorie de tâche pour l'analyse principale. Pas de modalité « manquant » : notre rattachement aux fiches d'origine utilise le succès comme clé, donc le manque porte en partie l'information du succès. Cela garde 69 182 démonstrations (80,1 % de succès). T13 vérifie l'effet de ce choix.
+- Décision recommandée (déjà codée par défaut dans `model_data()`) : cas complets sur le laboratoire et la catégorie de tâche pour l'analyse principale. Pas de modalité « manquant » : notre rattachement aux fiches d'origine utilise le succès comme clé, donc le manque porte en partie l'information du succès. Cela garde 69 182 épisodes (80,1 % de succès). T13 vérifie l'effet de ce choix.
 - Chapitre : données manquantes.
 - Méthode : motifs de manque, taux de succès et variables de trajectoire selon le manque, régression logistique de l'indicateur de manque. On sépare d'abord le manque dû à notre appariement (fiche d'origine absente ou ambiguë) du reste, car ils n'ont pas le même mécanisme.
 - Sorties : `analyses/04_manque.R`, une figure, une conclusion sur MCAR, MAR ou MNAR.
@@ -253,7 +253,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 - Objectif : mesurer une seule fois les modèles candidats sur des opérateurs jamais vus.
 - Responsable : Anton. Relecteur : Nadim. Échéance : 18/12 au soir, après le gel du code.
 - Entrées : modèles de T08, T10, T11 et T14 ; `splits/operateurs_test.txt`.
-- Sorties : `analyses/08_test.R`, le tableau comparatif final (validation croisée et test, modèle constant compris), avec et sans les 1 207 démonstrations immobiles, qui se classent trivialement.
+- Sorties : `analyses/08_test.R`, le tableau comparatif final (validation croisée et test, modèle constant compris), avec et sans les 1 207 épisodes immobiles, qui se classent trivialement.
 - Fin : tableau dans la section 3. On ne change plus aucun modèle après cette étape.
 
 ### T17. Rapport
@@ -266,7 +266,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
   2. Tentatives de modélisation et évaluation (5 p.) : protocole d'évaluation, logistique avec AIC et BIC, ridge, lasso, elastic-net, PLS-DA, GAM, effet du traitement du manque ;
   3. Modèle retenu et pourquoi (2 p.) : tableau comparatif, choix, résultat sur le test ;
   4. Interprétation (1 p.) : variables qui comptent et sens de leur effet ;
-  5. Limites (0,5 p.) : variables mesurées sur toute la démonstration (on distingue, on ne prédit pas à l'avance), succès déclaré, manque lié au rattachement ;
+  5. Limites (0,5 p.) : variables mesurées sur tout l'épisode (on distingue, on ne prédit pas à l'avance), succès déclaré, manque lié au rattachement ;
   6. Usage de l'IA (0,5 p.) : tâches concernées, ce que nous avons vérifié nous-mêmes ;
   - Annexes : tableau des tests multiples, dictionnaire des variables.
 - Échéances : brouillon complet le 19/12, relecture croisée le 20/12, version finale et envoi le 21/12 vers 20 h, pour garder une marge avant minuit.

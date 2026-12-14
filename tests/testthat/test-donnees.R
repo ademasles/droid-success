@@ -52,3 +52,7 @@ test_that("a config section overrides the default one", {
   expect_null(cfg$data_sha256)
   expect_equal(cfg$seed, 42)
 })
+
+test_that("the literal N/A of building is read as missing", {
+  expect_false("N/A" %in% levels(d$building))
+})

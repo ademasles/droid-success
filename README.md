@@ -1,9 +1,9 @@
 # droid-success
 
-Qu'est-ce qui distingue une démonstration robotique réussie d'un échec ?
+Qu'est-ce qui distingue un épisode robotique réussi d'un échec ?
 Projet du cours « Statistics for high dimensional data » (A. Gégout-Petit, M2 IMSD), Anton Demasles et Nadim Harrek. Rapport rendu le 21 décembre 2026, soutenance prévue le 4 janvier 2027.
 
-Données : DROID 1.0.1 (Khazatsky et al., RSS 2024), 95 603 démonstrations, 74 variables de trajectoire et 4 variables qualitatives. Le dictionnaire des données est joint à la release `donnees-v1`.
+Données : DROID 1.0.1 (Khazatsky et al., RSS 2024), 95 603 épisodes, 74 variables de trajectoire et 4 variables qualitatives. Le dictionnaire des données est joint à la release `donnees-v1`.
 
 ## Installation
 
@@ -34,7 +34,7 @@ Sous Windows, si `Rscript` n'est pas dans le PATH, ouvrir R dans le dossier du d
 | `R/` | Fonctions partagées : configuration, téléchargement, chargement, contrôles |
 | `analyses/` | Un script numéroté par tâche, exécuté par `run_all.R` |
 | `splits/` | Opérateurs du test et plis de validation croisée, figés le 16/12 |
-| `tests/testthat/` | Tests, sur un échantillon versionné de 1 000 démonstrations |
+| `tests/testthat/` | Tests, sur un échantillon versionné de 1 000 épisodes |
 | `rapport/`, `soutenance/` | Rapport et diapositives |
 | `docs/` | Planning (`plan.md`), décisions datées (`decisions.md`) |
 | `data/`, `resultats/`, `figures/` | Ignorés par git, recalculables |
