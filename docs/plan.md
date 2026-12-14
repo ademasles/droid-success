@@ -10,17 +10,16 @@ Ce document organise le projet du 14 décembre 2026 au rendu du rapport, le lund
 
 Consignes de la professeure (14/12) :
 
-- rapport à envoyer le lundi 21 décembre ;
+- rapport à envoyer le lundi 21 décembre avant minuit, par courriel ;
 - le nom des deux membres figure dans le nom du fichier PDF et en tête du rapport ;
 - 8 à 15 pages hors annexes ; le code est en annexe ou dans un fichier séparé ;
 - contenu : description du jeu de données et de la variable à expliquer ; tentatives de modélisation et évaluation de leur qualité ; modèle retenu et pourquoi ; courte interprétation des résultats ;
 
-Hypothèses non confirmées :
+Points confirmés par Anton le 14/12 :
 
-1. Le rapport est envoyé par courriel, avant midi le 21/12.
-2. La soutenance a toujours lieu le 4 janvier. Elle se prépare après le rendu, du 2 au 3 janvier.
-3. Les deux ont R 4.5 ou plus, git et un compte GitHub.
-4. Le rapport est construit avec la chaîne déjà utilisée pour les TP (knitr, pandoc, typst), sur la machine d'Anton.
+1. La soutenance a lieu le 4 janvier. Elle se prépare après le rendu, du 2 au 3 janvier.
+2. Les deux ont R 4.5 ou plus, git et un compte GitHub.
+3. Le rapport est construit avec la chaîne déjà utilisée pour les TP (knitr, pandoc, typst), sur la machine d'Anton.
 
 ## 2. Calendrier
 
@@ -32,8 +31,8 @@ Hypothèses non confirmées :
 | Jeu. 17/12 | T11 fin, T14 GAM | T10 fin, T08 réduction de dimension | |
 | Ven. 18/12 | T14 fin, T13 manque et modèle, T16 test | T08 fin, T18 reproductibilité | Gel du code le soir (tag `v1.0`) |
 | Sam. 19/12 | T17 rapport | T17 rapport | Rapport complet en brouillon |
-| Dim. 20/12 | T17 relecture, T19 annexe de code | T17 relecture | Version finale le soir |
-| Lun. 21/12 | T17 envoi le matin | | Rapport envoyé |
+| Dim. 20/12 | T17 relecture croisée, T19 code en fichier séparé | T17 relecture croisée | Version presque finale |
+| Lun. 21/12 | T17 dernières corrections, envoi à 20 h | T17 dernière lecture | Rapport envoyé avant minuit |
 | 2/01 – 3/01 | T20 soutenance | T20 soutenance | Deux répétitions chronométrées |
 
 Répartition : Anton porte les données, le manque, la régularisation, le GAM et l'évaluation finale. Nadim porte la description, les tests multiples, la logistique avec sélection et la réduction de dimension. Chaque tâche a un relecteur, qui est l'autre membre du binôme.
@@ -135,7 +134,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
 ### T00. Consignes de la séance du 14/12
 
 - Fait le 14/12 : consignes notées en section 1.
-- Reste : confirmer les hypothèses 1 et 2 (mode d'envoi, date de soutenance).
+- Hypothèses confirmées par Anton le 14/12 ; rendu avant minuit le 21/12.
 
 ### T01. Contrat commun
 
@@ -264,7 +263,7 @@ Chaque fiche donne l'objectif, les entrées, les sorties, le chapitre du cours, 
   5. Limites (0,5 p.) ;
   6. Usage de l'IA (0,5 p.) : tâches concernées, ce que nous avons vérifié nous-mêmes ;
   - Annexes : tableau des tests multiples, dictionnaire des variables.
-- Échéances : brouillon complet le 19/12, relecture croisée le 20/12 au matin, version finale le 20/12 au soir, envoi le 21/12 au matin.
+- Échéances : brouillon complet le 19/12, relecture croisée le 20/12, version finale et envoi le 21/12 vers 20 h, pour garder une marge avant minuit.
 - Fin : `rapport/build.R` produit le PDF depuis un clone propre ; aucun chiffre tapé à la main ; entre 8 et 15 pages hors annexes.
 
 ### T18. Vérification de reproductibilité
