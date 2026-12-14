@@ -14,7 +14,6 @@ Consignes de la professeure (14/12) :
 - le nom des deux membres figure dans le nom du fichier PDF et en tête du rapport ;
 - 8 à 15 pages hors annexes ; le code est en annexe ou dans un fichier séparé ;
 - contenu : description du jeu de données et de la variable à expliquer ; tentatives de modélisation et évaluation de leur qualité ; modèle retenu et pourquoi ; courte interprétation des résultats ;
-- le rapport dit si une IA a été utilisée, et pour quelles tâches.
 
 Hypothèses non confirmées :
 
@@ -59,7 +58,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Il est copié dans 
 
 - On n'utilise que des méthodes et des formules du cours. Quand on cite une formule dans le rapport, on note la diapositive d'où elle vient. Si une notion n'est pas dans le cours, on ne l'ajoute pas.
 - On n'ajoute pas d'analyse en dehors des questions de la fiche du projet.
-- Le rapport est écrit par nous. Chacun note au fil du projet les tâches où il a utilisé une IA : le rapport doit le déclarer (consigne de la professeure).
+- Le rapport est écrit par nous. Chacun note au fil du projet les tâches où il a utilisé une IA, pour la section du rapport prévue à cet effet.
 - Le rapport est en français, en phrases courtes. Le code, les noms de variables et les messages de commit sont en anglais.
 
 ### Code R

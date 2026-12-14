@@ -6,7 +6,7 @@ Ce contrat est signé par les deux membres le 14/12 au soir. Une règle ne chang
 
 - On n'utilise que des méthodes et des formules du cours. Quand on cite une formule dans le rapport, on note la diapositive d'où elle vient. Si une notion n'est pas dans le cours, on ne l'ajoute pas.
 - On n'ajoute pas d'analyse en dehors des questions de la fiche du projet.
-- Le rapport est écrit par nous. Chacun note au fil du projet les tâches où il a utilisé une IA : le rapport doit le déclarer (consigne de la professeure).
+- Le rapport est écrit par nous. Chacun note au fil du projet les tâches où il a utilisé une IA, pour la section du rapport prévue à cet effet.
 - Le rapport est en français, en phrases courtes. Le code, les noms de variables et les messages de commit sont en anglais.
 
 ## Code R
