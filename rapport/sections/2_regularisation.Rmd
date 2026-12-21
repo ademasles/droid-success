@@ -38,7 +38,7 @@ Ici, la pénalisation ne sert pas à traiter un cas $n \ll p$ : il y a bien plus
 tab <- rbind(
   data.frame(modele = c("Constant", "Laboratoire + tâche"), lambda = "", variables = "",
     entropie = dec(ref$cross_entropy), erreur = dec(ref$error_rate), auc = dec(ref$auc)),
-  data.frame(modele = paste(res$model, res$lambda_rule), lambda = format(signif(res$lambda, 2)),
+  data.frame(modele = paste(res$model, res$lambda_rule), lambda = format(signif(res$lambda, 2), decimal.mark = ","),
     variables = res$nonzero, entropie = dec(res$cross_entropy), erreur = dec(res$error_rate),
     auc = dec(res$auc))
 )
