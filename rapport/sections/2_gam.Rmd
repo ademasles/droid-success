@@ -8,7 +8,7 @@ num <- function(x) format(round(x), big.mark = " ")
 
 ### Modèle additif
 
-Pour tester des effets non linéaires, nous ajustons un GAM logistique avec des effets lisses de cinq variables (cours 6) : les deux variables gardées par le lasso, la durée, la vitesse moyenne et le nombre d'actions de la pince. La catégorie de tâche entre comme facteur, et le laboratoire comme effet aléatoire (`bs = "re"`). Le modèle de référence est le même avec des effets linéaires.
+Pour tester des effets non linéaires, nous ajustons un GAM logistique avec des effets lisses de cinq variables (cours 6) : les deux variables de trajectoire gardées par le lasso, la durée, la vitesse moyenne et le nombre d'actions de la pince. La catégorie de tâche entre comme facteur, et le laboratoire comme effet aléatoire (`bs = "re"`). Le modèle de référence est le même avec des effets linéaires.
 
 Les effets lisses améliorent le modèle : l'AIC passe de `r num(gamr$aic[["linear"]])` à `r num(gamr$aic[["smooth"]])`, et l'entropie croisée en validation croisée de `r dec(gamr$cv["linear", "cross_entropy"])` à `r dec(gamr$cv["smooth", "cross_entropy"])`. Les degrés de liberté effectifs sont proches de 9 pour la part du temps à l'arrêt, la variabilité de la commande de pince et la durée : ces effets sont loin d'être linéaires. Avec la base par défaut ($k = 10$), `gam.check` signalait une base trop petite pour la vitesse moyenne et le nombre d'actions de la pince. Nous avons doublé $k$ pour ces deux effets, comme en TP. Pour la vitesse, le diagnostic redevient correct. Le nombre d'actions de la pince ne prend que 36 valeurs entières : sa courbe suit ces valeurs une à une (edf de `r format(round(gamr$edf[5], 1), decimal.mark = ",")`), et nous n'interprétons pas sa forme.
 

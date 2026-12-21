@@ -5,6 +5,27 @@ num <- function(x) format(x, big.mark = " ")
 res <- reg$results
 row_of <- function(model, rule) res[res$model == model & res$lambda_rule == rule, ]
 ref <- reg$reference
+# Variables kept by the lasso at lambda.1se, in words, with the sign of their effect.
+labels <- c(
+  idle_frac = "la part du temps à l'arrêt",
+  cmd_grip_sd = "l'écart-type de l'ouverture commandée de la pince"
+)
+describe <- function(v, b) {
+  name <- ifelse(v %in% names(labels), labels[v],
+    ifelse(startsWith(v, "lab"), paste("l'indicatrice du laboratoire", sub("^lab", "", v)),
+      paste0("`", v, "`")))
+  paste0(name, " (effet ", ifelse(b > 0, "positif", "négatif"), ")")
+}
+kept <- reg$lasso_kept
+kept_text <- describe(kept$variable, kept$coef)
+kept_text <- if (length(kept_text) > 1) {
+  paste(paste(head(kept_text, -1), collapse = ", "), "et", tail(kept_text, 1))
+} else {
+  kept_text
+}
+n_words <- c("une", "deux", "trois", "quatre", "cinq")
+n_kept <- nrow(kept)
+n_kept_text <- if (n_kept <= 5) n_words[n_kept] else n_kept
 ```
 
 ### Régression logistique pénalisée
@@ -27,4 +48,4 @@ knitr::kable(tab, col.names = c("Modèle", "lambda", "Coef. non nuls", "Entropie
 
 Le laboratoire et la tâche seuls font moins bien que le modèle constant. Les variables de trajectoire, au contraire, apportent beaucoup : avec $\lambda$ minimisant l'erreur de validation croisée, le lasso descend à une entropie croisée de `r dec(row_of("lasso", "lambda.min")$cross_entropy)`, contre `r dec(ref$cross_entropy[1])` pour le modèle constant, avec une AUC de `r dec(row_of("lasso", "lambda.min")$auc, 2)`. Il garde `r row_of("lasso", "lambda.min")$nonzero` coefficients.
 
-La règle « un écart-type » choisit un $\lambda$ bien plus grand, et le lasso ne garde alors que deux variables : la part du temps à l'arrêt (effet négatif) et l'écart-type de l'ouverture commandée de la pince (effet positif). L'erreur de validation croisée varie beaucoup d'un pli à l'autre, parce que les taux de succès diffèrent beaucoup entre opérateurs. L'écart-type est donc grand, et cette règle pénalise trop.
+La règle « un écart-type » choisit un $\lambda$ bien plus grand (`r format(signif(row_of("lasso", "lambda.1se")$lambda, 2), decimal.mark = ",")` contre `r format(signif(row_of("lasso", "lambda.min")$lambda, 2), decimal.mark = ",")`), et le lasso ne garde alors que `r n_kept_text` coefficients : `r kept_text`. Son entropie croisée remonte à `r dec(row_of("lasso", "lambda.1se")$cross_entropy)`, pour une AUC de `r dec(row_of("lasso", "lambda.1se")$auc, 2)`. Les deux variables de trajectoire résument l'essentiel du signal : un épisode où le robot reste longtemps immobile échoue plus souvent, et une pince dont l'ouverture commandée varie, donc qui saisit puis relâche un objet, est associée au succès. L'indicatrice d'un laboratoire est la seule trace de l'effet laboratoire : à trajectoire égale, ce laboratoire réussit plus souvent que les autres. L'erreur de validation croisée varie beaucoup d'un pli à l'autre, parce que les taux de succès diffèrent beaucoup entre opérateurs. L'écart-type est donc grand, et cette règle pénalise trop.

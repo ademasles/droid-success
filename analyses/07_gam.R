@@ -10,7 +10,8 @@ d <- load_data(cfg)
 m <- add_split(model_data(d), read_split(cfg))
 train <- m[!m$is_test, ]
 
-# Variables: the two kept by the lasso at lambda.1se (T11) and three global indicators.
+# Variables: the two trajectory variables kept by the lasso at lambda.1se (T11)
+# and three global indicators.
 smooth_vars <- c("idle_frac", "cmd_grip_sd", "duration_s", "mean_speed", "grip_changes")
 
 f_linear <- stats::reformulate(c(smooth_vars, "task_category", "s(lab, bs = \"re\")"), "success")
