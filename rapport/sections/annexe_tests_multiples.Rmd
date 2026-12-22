@@ -1,0 +1,16 @@
+```{r annexe-tm, echo = FALSE}
+tm <- readRDS(file.path("..", "resultats", "tests_multiples.rds"))
+pv <- function(p) ifelse(p < 1e-4, "< 0,0001", format(round(p, 4), decimal.mark = ","))
+t <- tm$tests
+knitr::kable(
+  data.frame(
+    t$variable,
+    format(round(t$mean_success, 3), decimal.mark = ","),
+    format(round(t$mean_failure, 3), decimal.mark = ","),
+    format(round(t$std_diff, 2), decimal.mark = ","),
+    pv(t$p_value), pv(t$p_holm), pv(t$p_bh)
+  ),
+  col.names = c("Variable", "Moy. succès", "Moy. échec", "Diff. std.", "p brute", "p Holm", "p BH"),
+  caption = "Tests de Welch succès contre échec, sur l'apprentissage, triés par taille de la différence."
+)
+```
