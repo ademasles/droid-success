@@ -10,6 +10,9 @@ id_cols <- c("ep", "scene", "date", "matched")
 # collectors never seen in training, so their levels would be unknown to a model).
 group_cols <- c("collector", "building", "scene")
 
+# Columns added by add_split(): never explanatory (`fold` is numeric).
+split_cols <- c("fold", "is_test")
+
 # Qualitative explanatory variables.
 qualitative_vars <- c("lab", "task_category")
 
@@ -68,7 +71,7 @@ load_data <- function(cfg = read_config(), refresh = FALSE) {
 # Names of the 74 quantitative explanatory variables (T is dropped: duration_s = T / 15).
 quantitative_vars <- function(d) {
   num <- names(d)[vapply(d, is.numeric, logical(1))]
-  setdiff(num, c("T", id_cols, leak_cols))
+  setdiff(num, c("T", id_cols, leak_cols, split_cols))
 }
 
 # Explanatory variables: 74 quantitative + lab + task_category; never the leaks, the

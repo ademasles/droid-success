@@ -17,6 +17,14 @@ test_that("leaks, identifiers and grouping variables are never explanatory", {
   expect_false(any(c(leak_cols, id_cols, group_cols, "success") %in% x))
 })
 
+test_that("the columns of the split are never explanatory", {
+  m <- model_data(d, complete_cases = FALSE, min_collectors_per_lab = 0)
+  split <- data.frame(collector = unique(as.character(m$collector)), set = "1")
+  x <- explanatory_vars(add_split(m, split))
+  expect_false(any(split_cols %in% x))
+  expect_length(x, 76)
+})
+
 test_that("model_data keeps complete cases on lab and task_category", {
   m <- model_data(d)
   expect_false(anyNA(m$lab))

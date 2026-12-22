@@ -4,12 +4,23 @@ dec <- function(x, k = 3) format(round(x, k), decimal.mark = ",", nsmall = k)
 num <- function(x) format(x, big.mark = " ")
 pct <- function(x) paste0(format(round(100 * x), decimal.mark = ","), " %")
 cr <- imp$criteria
+# Comparison words computed from the results, so that the text follows a rerun.
+ce_cc <- cr["complete_cases", "cross_entropy"]
+ce_imp <- cr["imputed_complete_rows", "cross_entropy"]
+ce_compare <- if (abs(ce_imp - ce_cc) < 0.005) {
+  "pratiquement la même que"
+} else if (ce_imp < ce_cc) {
+  "plus basse que"
+} else {
+  "plus haute que"
+}
+fewer_more <- if (imp$kept[["imputed"]] < imp$kept[["complete_cases"]]) "moins" else "plus"
 ```
 
 ### Effet du traitement du manque
 
 Nous refaisons le lasso après une imputation simple du laboratoire et de la catégorie de tâche avec `mice` (cours 5). Le modèle d'imputation utilise les dix indicateurs globaux de trajectoire, mais pas le succès : les valeurs imputées servent ensuite en validation croisée, et elles ne doivent pas porter d'information sur la réponse des épisodes de validation. L'apprentissage passe de `r num(imp$n_train[["complete_cases"]])` à `r num(imp$n_train[["imputed"]])` épisodes.
 
-Le modèle sur données imputées est moins bon : son entropie croisée vaut `r dec(cr["imputed_all_rows", "cross_entropy"])` sur toutes les lignes et `r dec(cr["imputed_complete_rows", "cross_entropy"])` sur les seules lignes complètes, contre `r dec(cr["complete_cases", "cross_entropy"])` pour le modèle sur cas complets. Il garde aussi moins de variables (`r imp$kept[["imputed"]]` contre `r imp$kept[["complete_cases"]]`). Les coefficients des variables de trajectoire restent proches : corrélation de `r dec(imp$correlation, 2)` entre les deux modèles, et même signe pour `r pct(imp$same_sign)` d'entre eux.
+Pour comparer les deux modèles sur les mêmes épisodes, nous calculons les critères du modèle imputé sur les seules lignes complètes. Son entropie croisée y vaut `r dec(ce_imp)`, `r ce_compare` celle du modèle sur cas complets (`r dec(ce_cc)`), et son AUC vaut `r dec(cr["imputed_complete_rows", "auc"], 2)` contre `r dec(cr["complete_cases", "auc"], 2)`. Sur toutes les lignes, l'entropie croisée du modèle imputé descend à `r dec(cr["imputed_all_rows", "cross_entropy"])`, mais ce chiffre n'est pas comparable : les épisodes ajoutés sont ceux dont les métadonnées manquent, et ils réussissent plus souvent que les autres. Le modèle imputé garde un peu `r fewer_more` de variables (`r imp$kept[["imputed"]]` contre `r imp$kept[["complete_cases"]]`). Les coefficients des variables de trajectoire restent très proches : corrélation de `r dec(imp$correlation, 2)` entre les deux modèles, et même signe pour `r pct(imp$same_sign)` d'entre eux.
 
-Le sens des effets ne dépend donc presque pas du traitement du manque. La liste exacte des variables gardées, elle, en dépend : seules `r imp$kept[["both"]]` sont gardées par les deux modèles. Nous gardons les cas complets, qui prédisent mieux, et nous n'interprétons pas la liste exacte des variables du lasso.
+Le sens des effets ne dépend donc presque pas du traitement du manque. La liste exacte des variables gardées, elle, en dépend : `r imp$kept[["both"]]` seulement sont gardées par les deux modèles. Nous gardons les cas complets : l'imputation n'améliore pas la prédiction sur les mêmes épisodes, et elle repose sur un modèle d'imputation qui ignore le succès alors que le manque en dépend. Nous n'interprétons pas la liste exacte des variables du lasso.
