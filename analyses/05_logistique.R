@@ -111,8 +111,10 @@ bic_effects <- data.frame(
 )
 bic_effects <- bic_effects[order(-abs(log(bic_effects$odds_ratio_per_sd))), ]
 
-# Likelihood-ratio test: do the trajectory variables add to lab + task?
-lrt <- stats::anova(glm_meta, step_bic, test = "LRT")
+# Likelihood-ratio test: do the trajectory variables add to lab + task? The test uses the
+# full model, fixed in advance: the BIC model is chosen on these same rows, so a test
+# against it would use the data twice and its p-value would not be valid.
+lrt <- stats::anova(glm_meta, glm_full, test = "LRT")
 
 dir.create(cfg$results_dir, showWarnings = FALSE)
 saveRDS(list(
