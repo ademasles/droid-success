@@ -45,14 +45,18 @@ correlation <- list(
   n_pairs = length(upper),
   share_above_09 = mean(abs(upper) > 0.9),
   share_above_07 = mean(abs(upper) > 0.7),
+  n_above_09 = sum(abs(upper) > 0.9),
+  # How many of those pairs are a measured position and its command (same joint, same statistic).
+  n_above_09_pos_cmd = sum(abs(pos_cmd) > 0.9),
   median_pos_cmd = stats::median(pos_cmd),
   min_pos_cmd = min(pos_cmd)
 )
 
-# Immobile episodes: the arm does not move; nearly all are failures.
+# Immobile episodes: the arm does not move; most of them are failures.
 immobile <- data.frame(
   episodes = sum(train$immobile),
   failures = sum(train$immobile & !train$success),
+  successes = sum(train$immobile & train$success),
   share_of_failures = sum(train$immobile & !train$success) / sum(!train$success)
 )
 
@@ -81,10 +85,11 @@ for (tab in list(list(by_lab, "Laboratoire"), list(by_task, "Catégorie de tâch
 }
 dev.off()
 
-# Figure 2: four global indicators by outcome (log scale where the tail is long).
+# Figure 2: four indicators by outcome (log scale for the duration, whose tail is long).
+# cmd_grip_sd rather than grip_changes, whose box is flat (median 2 for both outcomes).
 shown <- c(
   duration_s = "Durée (s)", idle_frac = "Part du temps à l'arrêt",
-  grip_changes = "Actions de la pince", path_len = "Distance parcourue"
+  cmd_grip_sd = "Variabilité de la commande de pince", path_len = "Distance parcourue"
 )
 fig <- file.path(cfg$figures_dir, "description_indicateurs.png")
 png(fig, width = 2200, height = 700, res = 200)
@@ -92,7 +97,7 @@ par(mfrow = c(1, 4), mar = c(3, 4, 2, 1))
 outcome <- factor(ifelse(train$success, "Succès", "Échec"), levels = c("Échec", "Succès"))
 for (v in names(shown)) {
   y <- train[[v]]
-  log_scale <- v %in% c("duration_s", "path_len")
+  log_scale <- v == "duration_s"
   if (log_scale) y <- pmax(y, 1e-3)
   boxplot(y ~ outcome,
     log = if (log_scale) "y" else "", outline = FALSE, main = shown[[v]],
