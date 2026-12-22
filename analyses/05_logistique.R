@@ -22,46 +22,84 @@ predict_formula <- function(f) {
   function(a, b) as.numeric(stats::predict(fit_glm(f, a), b, type = "response"))
 }
 
-# step() refits by re-evaluating the call: the starting fits name `train` and `a` directly.
-glm_meta <- stats::glm(f_meta, family = binomial, data = train)
+glm_meta <- fit_glm(f_meta, train)
 glm_full <- fit_glm(f_full, train)
 # Aliased coefficients: grip_mean and pos_grip_mean are the same column.
 aliased <- names(stats::coef(glm_full))[is.na(stats::coef(glm_full))]
 
 # Forward stepwise selection from lab + task, scope = all the variables. k = 2 gives the
-# AIC, k = log(n) the BIC. Selection is done once on all the training rows; the chosen
-# formula is then refitted on each cross-validation round. Selecting again inside each
-# round would cost 5 more selections; the CV error of the selected models is therefore
-# slightly optimistic, which the report says.
+# AIC, k = log(n) the BIC. Seven selections, independent of each other: AIC and BIC on all
+# the training rows, then BIC again on each set of four training folds. The fold selections
+# give two things: how stable the chosen variables are, and an honest CV error for the BIC
+# procedure, since each fold is then predicted by a model chosen without it. The selections
+# run in parallel (a PSOCK cluster, which also works on Windows). Each returns the chosen
+# terms and the path of the criterion; the two final models are refitted here.
 scope <- list(lower = f_meta, upper = f_full)
+forward_select <- function(job, train, f_meta, scope) {
+  a <- if (is.na(job$fold)) train else train[train$fold != job$fold, ]
+  k <- if (job$criterion == "AIC") 2 else log(nrow(a))
+  # do.call puts the data itself in the call, so that step() can refit inside a worker.
+  start <- do.call(stats::glm, list(f_meta, family = stats::binomial, data = a))
+  fit <- stats::step(start, scope = scope, direction = "forward", k = k, trace = 0)
+  list(terms = attr(stats::terms(fit), "term.labels"), path = fit$anova)
+}
+folds <- sort(unique(train$fold))
+# The AIC selection goes furthest, so it is listed first and starts first.
+jobs <- c(
+  list(list(criterion = "AIC", fold = NA), list(criterion = "BIC", fold = NA)),
+  lapply(folds, function(k) list(criterion = "BIC", fold = k))
+)
 t0 <- Sys.time()
-step_bic <- stats::step(glm_meta, scope = scope, direction = "forward", k = log(n), trace = 0)
-step_aic <- stats::step(glm_meta, scope = scope, direction = "forward", k = 2, trace = 0)
+# One BLAS thread per worker: with a multithreaded BLAS (OpenBLAS), workers that each start
+# several threads compete for the cores and a single glm() can become a hundred times slower.
+Sys.setenv(OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1")
+cl <- parallel::makeCluster(min(length(jobs), max(1, parallel::detectCores() - 1)))
+sel <- parallel::parLapplyLB(cl, jobs, forward_select,
+  train = train, f_meta = f_meta, scope = scope
+)
+parallel::stopCluster(cl)
 step_minutes <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
 
+step_aic <- fit_glm(stats::reformulate(sel[[1]]$terms, "success"), train)
+step_bic <- fit_glm(stats::reformulate(sel[[2]]$terms, "success"), train)
 selected <- function(fit) setdiff(attr(stats::terms(fit), "term.labels"), qualitative_vars)
 vars_bic <- selected(step_bic)
 vars_aic <- selected(step_aic)
 
 # Order in which the BIC selection added the variables (first = largest gain).
 bic_path <- data.frame(
-  step = seq_len(nrow(step_bic$anova)) - 1,
-  added = sub("^\\+ ", "", step_bic$anova$Step),
-  bic = step_bic$anova$AIC
+  step = seq_len(nrow(sel[[2]]$path)) - 1,
+  added = sub("^\\+ ", "", sel[[2]]$path$Step),
+  bic = sel[[2]]$path$AIC
 )
 
-# Stability: the BIC selection is run again on each set of four training folds.
-fold_selection <- lapply(sort(unique(train$fold)), function(k) {
-  a <- train[train$fold != k, ]
-  # do.call puts the data itself in the call, so that step() can refit inside lapply().
-  start <- do.call(stats::glm, list(f_meta, family = binomial, data = a))
-  fit <- stats::step(start, scope = scope, direction = "forward", k = log(nrow(a)), trace = 0)
-  selected(fit)
-})
+# Stability: variables chosen by the BIC on each set of four training folds.
+fold_terms <- lapply(sel[-(1:2)], `[[`, "terms")
+fold_selection <- lapply(fold_terms, setdiff, qualitative_vars)
 stability <- table(factor(unlist(fold_selection), levels = qvars))
 stability <- sort(stability[stability > 0], decreasing = TRUE)
 
-# Common criterion (T05) for every model, on the folds of T05.
+# Honest CV of the BIC procedure: fold k is predicted by the model selected without it.
+p_bic_folds <- rep(NA_real_, nrow(train))
+for (i in seq_along(folds)) {
+  valid <- train$fold == folds[i]
+  f <- stats::reformulate(fold_terms[[i]], "success")
+  p_bic_folds[valid] <- stats::predict(fit_glm(f, train[!valid, ]), train[valid, ],
+    type = "response"
+  )
+}
+
+# Common criterion (T05) for every model, on the folds of T05, and the same criterion
+# without the immobile episodes, which are easy to classify.
+cv_row <- function(nm, n_vars, p) {
+  data.frame(
+    model = nm, n_trajectory_vars = n_vars, t(cv_evaluate(train, p)),
+    t(stats::setNames(
+      cv_evaluate(train[!train$immobile, ], p[!train$immobile]),
+      paste0(c("cross_entropy", "error_rate", "auc"), "_mobile")
+    ))
+  )
+}
 formulas <- list(
   "Constant" = NULL,
   "Laboratoire + tâche" = f_meta,
@@ -69,26 +107,21 @@ formulas <- list(
   "Sélection BIC" = stats::formula(step_bic),
   "Sélection AIC" = stats::formula(step_aic)
 )
-cv <- do.call(rbind, lapply(names(formulas), function(nm) {
-  fp <- if (is.null(formulas[[nm]])) constant_model else predict_formula(formulas[[nm]])
-  p <- suppressWarnings(cv_predict(train, fp))
-  data.frame(
-    model = nm,
-    n_trajectory_vars = switch(nm,
-      "Constant" = 0,
-      "Laboratoire + tâche" = 0,
-      "Complet (74 var. + labo + tâche)" = length(qvars) - length(aliased),
-      "Sélection BIC" = length(vars_bic),
-      "Sélection AIC" = length(vars_aic)
-    ),
-    t(cv_evaluate(train, p)),
-    # Same criterion without the immobile episodes, which are classified trivially.
-    t(stats::setNames(
-      cv_evaluate(train[!train$immobile, ], p[!train$immobile]),
-      paste0(c("cross_entropy", "error_rate", "auc"), "_mobile")
-    ))
-  )
+n_vars <- c(0, 0, length(qvars) - length(aliased), length(vars_bic), length(vars_aic))
+cv <- do.call(rbind, lapply(seq_along(formulas), function(i) {
+  f <- formulas[[i]]
+  fp <- if (is.null(f)) constant_model else predict_formula(f)
+  cv_row(names(formulas)[i], n_vars[i], suppressWarnings(cv_predict(train, fp)))
 }))
+cv <- rbind(
+  cv[1:4, ],
+  cv_row(
+    "Sélection BIC refaite dans chaque pli", round(mean(lengths(fold_selection))),
+    p_bic_folds
+  ),
+  cv[5, ]
+)
+rownames(cv) <- NULL
 
 info <- data.frame(
   model = c("Constant", "Laboratoire + tâche", "Complet", "Sélection BIC", "Sélection AIC"),
