@@ -13,6 +13,18 @@ train <- m[!m$is_test, ]
 qvars <- quantitative_vars(train)
 alpha <- 0.05
 
+# grip_mean is the same column as pos_grip_mean: test each distinct column once.
+duplicate <- duplicated(as.list(train[qvars]))
+copies <- data.frame(
+  variable = qvars[duplicate],
+  same_as = vapply(qvars[duplicate], function(v) {
+    kept <- qvars[!duplicate]
+    kept[vapply(kept, function(w) identical(train[[v]], train[[w]]), logical(1))][1]
+  }, character(1)),
+  row.names = NULL
+)
+qvars <- qvars[!duplicate]
+
 # One Welch t-test per variable. With about 54 000 rows the means are close to normal, so
 # the t-test is valid even for skewed variables. The size of the difference is reported as
 # a standardised mean difference (difference of means / pooled standard deviation).
@@ -71,26 +83,24 @@ lab_rejected <- c(
 
 dir.create(cfg$results_dir, showWarnings = FALSE)
 saveRDS(list(
-  alpha = alpha, n_tests = nrow(tests), n_train = nrow(train),
+  alpha = alpha, n_tests = nrow(tests), n_train = nrow(train), copies = copies,
   n_success = sum(train$success), n_failure = sum(!train$success),
   tests = tests, n_rejected = n_rejected, n_large = n_large,
   lab_tests = lab_tests, lab_rejected = lab_rejected
 ), file.path(cfg$results_dir, "tests_multiples.rds"))
 
-# Figure: standardised difference against -log10 of the Holm-adjusted p-value.
+# Figure: the 20 largest standardised differences. Many Holm p-values are 0 in floating
+# point, so a -log10(p) axis would stack them; the size of the difference is what matters.
 dir.create(cfg$figures_dir, showWarnings = FALSE)
-png(file.path(cfg$figures_dir, "tests_multiples.png"), width = 1600, height = 1000, res = 200)
-par(mar = c(4, 4, 1, 1))
-lp <- -log10(pmax(tests$p_holm, 1e-300))
-plot(tests$std_diff, lp,
-  pch = 19, col = ifelse(tests$p_holm < alpha, "black", "grey60"),
-  xlab = "Différence standardisée (succès - échec)",
-  ylab = expression(-log[10] ~ "(p-valeur de Holm)")
+png(file.path(cfg$figures_dir, "tests_multiples.png"), width = 1600, height = 1100, res = 200)
+par(mar = c(4, 8, 1, 1))
+top <- tests[20:1, ]
+barplot(top$std_diff,
+  names.arg = top$variable, horiz = TRUE, las = 1, cex.names = 0.6,
+  col = ifelse(top$p_holm < alpha, "grey30", "grey80"),
+  xlab = "Différence standardisée (succès - échec)"
 )
-abline(h = -log10(alpha), lty = 2)
-abline(v = c(-0.2, 0.2), lty = 3)
-top <- head(tests, 6)
-text(top$std_diff, -log10(pmax(top$p_holm, 1e-300)), top$variable, pos = 1, cex = 0.6)
+abline(v = c(-0.5, -0.2, 0.2, 0.5), lty = 3)
 dev.off()
 
 print(n_rejected)
