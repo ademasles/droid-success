@@ -7,25 +7,49 @@ best <- pls[pls$ncomp == rd$best_ncomp, ]
 pls10 <- pls[pls$ncomp == 10, ]
 spl <- rd$best_s
 kept1 <- rd$splsda_kept[[1]]$variable
+reg <- readRDS(file.path("..", "resultats", "regularisation.rds"))$results
+lasso <- reg[reg$model == "lasso" & reg$lambda_rule == "lambda.min", ]
+pcs <- rd$pc_sep
+best_pc <- rownames(pcs)[which.max(pcs[, "auc"])]
+best_pc_text <- if (best_pc == "PC1") {
+  ""
+} else {
+  paste0(
+    " Parmi les cinq premières, c'est la ", sub("PC", "", best_pc),
+    "e qui sépare le mieux (AUC de ", dec(pcs[best_pc, "auc"], 2), ")."
+  )
+}
+pls_edge <- rd$best_ncomp == rd$max_comp
+# First number of components within 0.005 of the best cross-entropy.
+near_best <- min(pls$ncomp[pls$cross_entropy <= best$cross_entropy + 0.005])
+pls_vs_lasso <- if (abs(best$cross_entropy - lasso$cross_entropy) < 0.005) {
+  "aussi bien que"
+} else if (best$cross_entropy < lasso$cross_entropy) {
+  "un peu mieux que"
+} else {
+  "moins bien que"
+}
+spl_edge <- spl$keepX %in% range(rd$keep_grid)
+comp_word <- function(k) if (k == 1) "composante" else "composantes"
 ```
 
 ### Réduction de dimension
 
-**ACP.** Nous faisons une ACP normée des `r rd$n_vars` variables de trajectoire sur l'apprentissage (cours [À COMPLÉTER : slide]). Les deux premières composantes expliquent `r pct(rd$inertia[1])` et `r pct(rd$inertia[2])` de l'inertie. Il faut `r rd$n_80` composantes pour atteindre 80 %, et `r rd$n_kaiser` ont une valeur propre supérieure à 1. Les 74 variables ne se résument donc pas à deux ou trois dimensions.
+**ACP.** Nous faisons une ACP normée des `r rd$n_vars` variables de trajectoire sur l'apprentissage (cours 4, slides 9 à 12/45). Les deux premières composantes expliquent `r pct(rd$inertia[1])` et `r pct(rd$inertia[2])` de l'inertie. Il faut `r rd$n_80` composantes pour atteindre 80 %, et `r rd$n_kaiser` ont une valeur propre supérieure à 1. Les 74 variables ne se résument donc pas à deux ou trois dimensions.
 
-La première composante oppose les démonstrations où le bras bouge beaucoup (grands écarts-types des articulations 1, 3 et 6, grande amplitude horizontale) à celles où il reste longtemps à l'arrêt. La seconde est liée surtout à la position moyenne des articulations 2 et 4, c'est-à-dire à la posture du bras.
+La première composante oppose les épisodes où le bras bouge beaucoup (grands écarts-types des articulations 1, 3 et 6, grande amplitude horizontale) à ceux où il reste longtemps à l'arrêt. La seconde est liée surtout à la position moyenne des articulations 2 et 4, c'est-à-dire à la posture du bras.
 
-Succès et échecs se séparent mal dans le premier plan (figure). Seuls les échecs du bras immobile forment un petit groupe isolé, à droite. Prise seule, la première composante a une AUC de `r dec(rd$pc_sep["PC1", "auc"], 2)`, la seconde de `r dec(rd$pc_sep["PC2", "auc"], 2)`. L'ACP ne cherche pas à séparer les classes : les directions de plus grande variance ne sont pas celles qui distinguent le succès.
+Succès et échecs se séparent mal dans le premier plan (figure). Seul un petit groupe se détache, à droite : les épisodes où le bras bouge à peine, dont les épisodes immobiles, presque tous des échecs. Prise seule, la première composante a une AUC de `r dec(rd$pc_sep["PC1", "auc"], 2)`, la seconde de `r dec(rd$pc_sep["PC2", "auc"], 2)`.`r best_pc_text` L'ACP ne cherche pas à séparer les classes : les directions de plus grande variance ne sont pas celles qui distinguent le succès.
 
 ```{r rd-fig-acp, echo = FALSE, out.width = "100%", fig.cap = "ACP normée des 74 variables : éboulis, cercle des corrélations et premier plan des individus."}
 knitr::include_graphics(file.path("..", "figures", "acp.png"))
 ```
 
-**PLS-DA.** La PLS-DA cherche au contraire des composantes liées à la variable à expliquer (cours [À COMPLÉTER : slide]). Elle utilise les mêmes variables que les autres modèles : les 74 variables de trajectoire et les indicatrices du laboratoire et de la tâche. La PLS-DA donne un score et non une probabilité. Pour calculer l'entropie croisée, nous transformons ce score en probabilité par une régression logistique à une variable, ajustée sur les plis d'apprentissage seulement.
+**PLS-DA.** La PLS-DA cherche au contraire des composantes liées à la variable à expliquer (cours 4, slide 43/45). Elle utilise les mêmes variables que les autres modèles : les 74 variables de trajectoire et les indicatrices du laboratoire et de la tâche. La PLS-DA donne un score et non une probabilité. Pour calculer l'entropie croisée, nous transformons ce score en probabilité par une régression logistique à une variable, ajustée sur les plis d'apprentissage seulement.
 
-La première composante est surtout portée par la part du temps à l'arrêt, opposée aux variables d'ouverture de la pince. Ce sont les deux mêmes variables que le lasso garde en premier. Avec une seule composante, l'AUC n'est que de `r dec(pls$auc[1], 2)`. L'erreur de validation croisée diminue ensuite lentement et n'atteint son minimum qu'à `r rd$best_ncomp` composantes (entropie croisée `r dec(best$cross_entropy)`, AUC `r dec(best$auc, 2)`). Avec 10 composantes, on obtient déjà `r dec(pls10$cross_entropy)`. Il faut donc beaucoup de composantes, et la PLS-DA se rapproche alors du modèle linéaire complet : elle réduit peu la dimension.
+La première composante est surtout portée par la part du temps à l'arrêt, opposée aux variables d'ouverture de la pince. Ce sont les deux mêmes variables que le lasso garde en premier. Avec une seule composante, l'AUC n'est que de `r dec(pls$auc[1], 2)`. L'entropie croisée de validation croisée baisse ensuite, avec des paliers, jusqu'à `r rd$best_ncomp` composantes`r if (pls_edge) ", la plus grande valeur essayée" else ""` (entropie croisée `r dec(best$cross_entropy)`, AUC `r dec(best$auc, 2)`). Avec 10 composantes, on obtient `r dec(pls10$cross_entropy)`, et à partir de `r near_best` composantes on reste à moins de 0,005 du meilleur résultat. Il faut donc beaucoup de composantes, et la PLS-DA se rapproche alors du modèle linéaire complet : elle réduit peu la dimension. Elle prédit alors `r pls_vs_lasso` le lasso (`r dec(lasso$cross_entropy)` pour le lasso avec $\lambda$ minimisant l'erreur de validation croisée).
 
-**sPLS-DA.** La version parcimonieuse garde un petit nombre de variables par composante. Nous avons comparé 5, 10, 20 et 40 variables, sur une ou deux composantes, avec les plis par opérateur. Le meilleur choix garde `r spl$keepX` variables sur `r spl$ncomp` composante (entropie croisée `r dec(spl$cross_entropy)`, AUC `r dec(spl$auc, 2)`). Ces variables sont la part du temps à l'arrêt et des variables d'ouverture de la pince. La sPLS-DA confirme ainsi que ces deux aspects de la trajectoire portent l'essentiel de l'information, mais elle prédit moins bien que la PLS-DA complète.
+**sPLS-DA.** La version parcimonieuse garde un petit nombre de variables par composante (cours 4, slides 29 et 44/45). Nous avons comparé `r paste(rd$keep_grid, collapse = ", ")` variables par composante, sur une ou deux composantes, avec les plis par opérateur. Le meilleur choix garde `r spl$keepX` variable`r if (spl$keepX > 1) "s" else ""` sur `r spl$ncomp` `r comp_word(spl$ncomp)``r if (spl_edge) ", au bord de la grille" else ""` (entropie croisée `r dec(spl$cross_entropy)`, AUC `r dec(spl$auc, 2)`). Sur la première composante, ce sont `r paste0("\x60", kept1, "\x60", collapse = ", ")`.`r if ("idle_frac" %in% kept1 && any(grepl("grip", kept1))) " La sPLS-DA confirme ainsi que le temps passé à l'arrêt et le jeu de la pince portent l'essentiel de l'information." else ""` Elle prédit pourtant moins bien que la PLS-DA à beaucoup de composantes : quelques variables ne suffisent pas.
 
 ```{r rd-fig-cv, echo = FALSE, out.width = "85%", fig.cap = "Entropie croisée de validation croisée par opérateur : PLS-DA selon le nombre de composantes, sPLS-DA selon le nombre de variables gardées."}
 knitr::include_graphics(file.path("..", "figures", "plsda_cv.png"))

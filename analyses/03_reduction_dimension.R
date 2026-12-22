@@ -42,7 +42,8 @@ design <- function(data) {
   stats::model.matrix(stats::reformulate(explanatory_vars(d)), data)[, -1]
 }
 x <- design(train)
-max_comp <- 20
+# At 20 components the CV error was still falling: the grid goes further.
+max_comp <- 50
 
 # PLS-DA gives a score (the predicted value of the "success" dummy), not a probability. To use
 # the common criterion (cross-entropy), the score is turned into a probability by a logistic
@@ -93,8 +94,9 @@ plsda_cv <- summarise_cv(cv_pls, "PLS-DA")
 best_ncomp <- plsda_cv$ncomp[which.min(plsda_cv$cross_entropy)]
 
 # sPLS-DA: two components, same number of variables kept on each, chosen by cross-validation
-# on the folds of T05 (small grid, to keep the computing time low).
-keep_grid <- c(5, 10, 20, 40)
+# on the folds of T05. The grid starts at 1 variable: with 5 as its lowest value, the
+# smallest model was the best one.
+keep_grid <- c(1, 2, 3, 5, 10, 20, 40)
 splsda_cv <- do.call(rbind, lapply(keep_grid, function(kx) {
   cv <- cv_plsda(function(a, b) splsda(a, b, ncomp = 2, keepX = c(kx, kx)), 2)
   out <- summarise_cv(cv, "sPLS-DA")
@@ -116,6 +118,7 @@ plsda_load1 <- sort(plsda_fit$loadings$X[, 1], decreasing = TRUE)
 dir.create(cfg$results_dir, showWarnings = FALSE)
 saveRDS(list(
   n_train = nrow(train), n_vars = length(qvars), n_columns = ncol(x),
+  max_comp = max_comp, keep_grid = keep_grid,
   eig = eig, inertia = inertia, n_kaiser = n_kaiser, n_80 = n_80,
   cor_circle = cor_circle, pc_sep = pc_sep,
   plsda_cv = plsda_cv, best_ncomp = best_ncomp,
@@ -175,7 +178,7 @@ plot(s1$keepX, s1$cross_entropy,
   xlab = "Variables gardées par composante", ylab = "Entropie croisée (VC)", main = "sPLS-DA"
 )
 lines(s2$keepX, s2$cross_entropy, type = "b", pch = 1, lty = 2)
-legend("topright", c("1 composante", "2 composantes"), pch = c(19, 1), lty = 1:2, bty = "n")
+legend("bottomright", c("1 composante", "2 composantes"), pch = c(19, 1), lty = 1:2, bty = "n")
 dev.off()
 
 print(round(100 * inertia[1:10], 1))
