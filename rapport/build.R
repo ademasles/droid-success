@@ -24,8 +24,8 @@ code <- unlist(lapply(code_files, function(f) {
 }))
 header <- c(
   "# Code of the project: Anton Demasles and Nadim Harrek.",
-  "# Gathered from https://github.com/ademasles/droid-success; run each part from the root",
-  "# of the repository, where the source() calls find the files of R/."
+  "# Functions of R/ and scripts of analyses/, in the order they run. Run each part from the",
+  "# project root, where the source() calls find the files of R/."
 )
 writeLines(c(header, code), file.path("rapport", "Demasles_Harrek_code_MSDC.R"), useBytes = TRUE)
 

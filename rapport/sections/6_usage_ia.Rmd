@@ -4,4 +4,4 @@ Nous avons utilisé un assistant d'IA conversationnel pour : [à compléter, par
 
 Nous avons vérifié nous-mêmes : [à compléter, par exemple les choix de méthode, la relecture de chaque script, les résultats, chaque formule par rapport aux slides du cours].
 
-Tous les chiffres du rapport sont calculés par le code du dépôt. Aucun n'est tapé à la main.
+Tous les chiffres du rapport sont calculés par notre code (fichier joint). Aucun n'est tapé à la main.
