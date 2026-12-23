@@ -28,6 +28,20 @@ pos <- eff$variable[startsWith(eff$variable, "pos_")]
 pos <- pos[sub("^pos_", "cmd_", pos) %in% eff$variable]
 coef_of <- function(v) eff$coef[match(v, eff$variable)]
 n_opp <- sum(sign(coef_of(pos)) != sign(coef_of(sub("^pos_", "cmd_", pos))))
+# On the test set, does lab + task beat the constant model, unlike in cross-validation?
+test_file <- res_file("test.rds")
+meta_test_text <- ""
+if (file.exists(test_file)) {
+  tt <- readRDS(test_file)$results
+  ce_t <- function(m) tt$cross_entropy[tt$model == m]
+  if (ce_t("Laboratoire + tâche") < ce_t("Constant")) {
+    meta_test_text <- paste0(
+      " Sur le test, en revanche, ils font mieux que le modèle constant (",
+      dec(ce_t("Laboratoire + tâche"), 3), " contre ", dec(ce_t("Constant"), 3),
+      ") : l'effet d'un laboratoire dépend beaucoup des téléopérateurs que l'on compare."
+    )
+  }
+}
 ```
 
 Les méthodes de la section 2 sont très différentes, mais elles désignent les mêmes variables. Les deux plus grandes différences standardisées des tests multiples sont celles de `r words(code(key))` (`r words(dec(top$std_diff))`). La sélection BIC ajoute d'abord `r words(code(first_bic))`. Le lasso avec la règle d'un écart-type ne garde que `r words(code(lasso_vars))`. La sPLS-DA à une composante garde `r words(code(spls_vars))`.`r if (everywhere) " Ces deux variables reviennent donc dans toutes les méthodes." else ""`
@@ -36,6 +50,6 @@ Les méthodes de la section 2 sont très différentes, mais elles désignent les
 
 Le sens de l'association n'est pas toujours celui d'une cause. Les variables sont mesurées sur tout l'épisode : un téléopérateur qui voit la tâche échouer peut aussi s'arrêter, ou abandonner, et le temps à l'arrêt augmente alors parce que l'épisode échoue.
 
-Seuls, le laboratoire et la catégorie de tâche font moins bien que le modèle constant : l'effet d'un laboratoire, estimé sur ses téléopérateurs d'apprentissage, se transpose mal à un téléopérateur nouveau. `r if (length(lab_kept) > 0) paste0("Parmi les indicatrices de laboratoire, le lasso le plus parcimonieux ne garde que celle de ", words(lab_kept), ".") else ""`
+En validation croisée, le laboratoire et la catégorie de tâche seuls font moins bien que le modèle constant : l'effet d'un laboratoire, estimé sur ses téléopérateurs d'apprentissage, se transpose mal à un téléopérateur nouveau.`r meta_test_text` `r if (length(lab_kept) > 0) paste0("Parmi les indicatrices de laboratoire, le lasso le plus parcimonieux ne garde que celle de ", words(lab_kept), ".") else ""`
 
 Enfin, les coefficients des grands modèles ne se lisent pas un par un.`r if (n_opp > 0) paste0(" Dans le modèle BIC, ", n_opp, " couples formés de la position mesurée et de la position commandée d'une même articulation (ou de la pince) entrent ensemble avec des signes opposés : c'est leur différence qui compte, pas chaque coefficient.") else ""`

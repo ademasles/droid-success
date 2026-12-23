@@ -6,6 +6,7 @@ Une entrée par décision, la plus récente en haut : date, décision, raison, q
 
 - T11 : la grille de $\lambda$ du ridge descend jusqu'à $10^{-8}$ fois le plus grand $\lambda$, car son minimum tombait sur le dernier point de la grille par défaut. Le lasso et l'elastic-net gardent la grille par défaut. T08 et T11 enregistrent l'entropie croisée de chaque pli ; T11 réévalue la logistique complète sur les mêmes plis pour la comparer au lasso pli par pli. (Anton)
 - Modèle retenu : le lasso avec $\lambda$ min (accord d'Anton et de Nadim). La PLS-DA à 50 composantes fait un peu mieux en moyenne, mais l'écart est plus petit que son erreur-type sur les 5 plis ; à performance égale, nous prenons le modèle le plus lisible. Le choix est écrit dans `config.yml` avant d'ouvrir le test. (Anton)
+- T16 : test ouvert une seule fois, après le commit qui fixe `final_model`. Lasso $\lambda$ min : entropie croisée 0,355, erreur 0,140, AUC 0,87 (constant 0,553). Sur le test, la sélection AIC fait un peu mieux (0,352) ; six autres modèles sont à moins de 0,01 du lasso. Le modèle retenu ne change pas. (Anton)
 - Rapport : « téléopérateur » partout ; le texte dit que les plis sont remplis par une règle fixe et qu'ils sont très inégaux ; les erreurs de validation croisée des modèles réglés sont toutes un peu optimistes. (Anton)
 
 ## 23/12/2026 (intégration, T16, T17)
