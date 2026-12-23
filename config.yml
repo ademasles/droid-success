@@ -10,6 +10,9 @@ default:
   figures_dir: "figures"
   test_share: 0.20
   n_folds: 5
+  # Model chosen on the cross-validation alone, as named in analyses/09_test.R, for example
+  # "Lasso (lambda.min)". While it is empty, 09_test.R does not open the test set (T16).
+  final_model: ~
 
 ci:
   data_csv: "tests/testthat/fixtures/droid_echantillon.csv"
