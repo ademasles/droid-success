@@ -5,7 +5,7 @@ lg4 <- readRDS(res_file("logistique.rds"))
 reg4 <- readRDS(res_file("regularisation.rds"))
 rd4 <- readRDS(res_file("reduction_dimension.rds"))
 gam4 <- readRDS(res_file("gam.rds"))
-dec <- function(x, k = 2) format(round(x, k), decimal.mark = ",", nsmall = k)
+dec <- function(x, k = 2) trimws(format(round(x, k), decimal.mark = ",", nsmall = k))
 code <- function(v) paste0("`", v, "`")
 words <- function(x) {
   if (length(x) == 1) x else paste(paste(head(x, -1), collapse = ", "), "et", tail(x, 1))
@@ -44,7 +44,7 @@ if (file.exists(test_file)) {
 }
 ```
 
-Les méthodes de la section 2 sont très différentes, mais elles désignent les mêmes variables. Les deux plus grandes différences standardisées des tests multiples sont celles de `r words(code(key))` (`r words(dec(top$std_diff))`). La sélection BIC ajoute d'abord `r words(code(first_bic))`. Le lasso avec la règle d'un écart-type ne garde que `r words(code(lasso_vars))`. La sPLS-DA à une composante garde `r words(code(spls_vars))`.`r if (everywhere) " Ces deux variables reviennent donc dans toutes les méthodes." else ""`
+Les méthodes de la section 2 sont très différentes`r if (everywhere) paste0(", mais ", words(code(key)), " ressortent de toutes") else ""`. Les deux plus grandes différences standardisées des tests multiples sont celles de `r words(code(key))` (`r words(dec(top$std_diff))`). La sélection BIC ajoute d'abord `r words(code(first_bic))`. Le lasso avec la règle d'un écart-type ne garde que `r words(code(lasso_vars))`. La sPLS-DA à une composante garde `r words(code(spls_vars))`.
 
 `r if (usual) "Un épisode réussi est d'abord un épisode où le robot s'arrête peu. Ensuite, l'ouverture commandée de la pince y varie davantage : le téléopérateur ferme et rouvre la pince, ce qui correspond sans doute à saisir puis relâcher un objet. Un échec ressemble plus souvent à un épisode où le bras attend, ou bouge sans que la pince agisse." else ""` Dans le GAM, leurs effets sont courbes (degrés de liberté effectifs de `r words(dec(edf, 1))`), mais le gain par rapport aux effets linéaires reste modeste (section 2.4).
 
@@ -52,4 +52,4 @@ Le sens de l'association n'est pas toujours celui d'une cause. Les variables son
 
 En validation croisée, le laboratoire et la catégorie de tâche seuls font moins bien que le modèle constant : l'effet d'un laboratoire, estimé sur ses téléopérateurs d'apprentissage, se transpose mal à un téléopérateur nouveau.`r meta_test_text` `r if (length(lab_kept) > 0) paste0("Parmi les indicatrices de laboratoire, le lasso le plus parcimonieux ne garde que celle de ", words(lab_kept), ".") else ""`
 
-Enfin, les coefficients des grands modèles ne se lisent pas un par un.`r if (n_opp > 0) paste0(" Dans le modèle BIC, ", n_opp, " couples formés de la position mesurée et de la position commandée d'une même articulation (ou de la pince) entrent ensemble avec des signes opposés : c'est leur différence qui compte, pas chaque coefficient.") else ""`
+Enfin, les coefficients des grands modèles ne se lisent pas un par un.`r if (n_opp > 0) paste0(" Dans le modèle BIC, ", n_opp, " couples formés de la position mesurée et de la position commandée d'une même articulation (ou de la pince) entrent ensemble avec des signes opposés, et seule leur différence s'interprète.") else ""`

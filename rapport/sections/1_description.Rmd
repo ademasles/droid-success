@@ -11,7 +11,7 @@ med_of <- function(v, col) med[med$variable == v, col]
 
 ## Description des données
 
-Cette description porte sur l'échantillon d'apprentissage seulement : `r num(desc$n_train)` épisodes, collectés par `r desc$n_collectors_train` téléopérateurs dans `r desc$n_labs` laboratoires. Le taux de succès y vaut `r pct(desc$success_rate_train)`. Les classes sont donc déséquilibrées : prédire « succès » partout donne déjà `r pct(1 - desc$success_rate_train)` d'erreur.
+Cette description porte sur l'échantillon d'apprentissage seulement : `r num(desc$n_train)` épisodes, collectés par `r desc$n_collectors_train` téléopérateurs dans `r desc$n_labs` laboratoires. Le taux de succès y vaut `r pct(desc$success_rate_train)` : prédire « succès » partout donne déjà `r pct(1 - desc$success_rate_train)` d'erreur.
 
 Le taux de succès varie beaucoup selon le laboratoire, de `r pct(lab$success_rate[1])` (`r lab$level[1]`) à `r pct(lab$success_rate[nrow(lab)])` (`r lab$level[nrow(lab)]`). Il varie moins selon la catégorie de tâche, de `r pct(task$success_rate[1])` (`r task$level[1]`) à `r pct(task$success_rate[nrow(task)])` (`r task$level[nrow(task)]`). Les effectifs sont très inégaux : `r lab$level[which.max(lab$episodes)]` fournit à lui seul `r pct(max(lab$episodes) / desc$n_train)` des épisodes.
 

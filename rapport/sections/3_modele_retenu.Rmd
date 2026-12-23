@@ -127,7 +127,7 @@ if (has_test) {
 }
 ```
 
-Le tableau rassemble les modèles de la section 2, tous évalués avec le même critère sur les mêmes plis. Ils sont classés par entropie croisée en validation croisée. Les deux premiers sont « `r label(first)` » (`r dec(cv_tab$cross_entropy[1])`) et « `r label(second)` » (`r dec(cv_tab$cross_entropy[2])`), loin devant le modèle constant (`r dec(ce_of("Constant"))`).
+Classés par entropie croisée en validation croisée, avec le même critère et les mêmes plis, les deux meilleurs modèles de la section 2 sont « `r label(first)` » (`r dec(cv_tab$cross_entropy[1])`) et « `r label(second)` » (`r dec(cv_tab$cross_entropy[2])`), loin devant le modèle constant (`r dec(ce_of("Constant"))`).
 
 ```{r choix-table, echo = FALSE}
 knitr::kable(
@@ -149,17 +149,17 @@ if (!has_test) {
   cat("L'évaluation sur le test n'est pas encore faite.\n")
 } else {
   cat(paste0(
-    "Le modèle est fixé, nous l'évaluons une seule fois sur le test : ", num(ts$n_test),
+    "Le modèle étant fixé, nous l'évaluons une seule fois sur le test : ", num(ts$n_test),
     " épisodes de ", ts$n_test_collectors, " téléopérateurs jamais vus. Tous les modèles du ",
     "tableau sont réajustés sur tout l'apprentissage avec les réglages choisis en validation ",
     "croisée. Le modèle retenu obtient une entropie croisée de ", dec(t_final$cross_entropy),
     " (", dec(ce_of(ts$final_model)), " en validation croisée), une erreur de ",
-    dec(t_final$error_rate), " et une AUC de ", dec(t_final$auc, 2), ". Le modèle constant ",
-    "obtient ", dec(t_const$cross_entropy), ". Sans les ", num(ts$n_test_immobile),
-    " épisodes immobiles du test, l'AUC du modèle retenu vaut ", dec(t_final$auc_mobile, 2),
-    ". ", best_text, " ", n_close, " autres modèles sont à moins de 0,01 du modèle retenu : ",
-    "comme en validation croisée, les meilleurs modèles restent très proches. Nous ne changeons ",
-    "plus de modèle après cette évaluation.\n"
+    dec(t_final$error_rate), " et une AUC de ", dec(t_final$auc, 2), " (",
+    dec(t_final$auc_mobile, 2), " sans les ", num(ts$n_test_immobile), " épisodes immobiles du ",
+    "test). Le modèle constant obtient ", dec(t_const$cross_entropy), ". ", best_text,
+    " Comme en validation croisée, les meilleurs modèles restent très proches : ", n_close,
+    " autres modèles sont à moins de 0,01 du modèle retenu. Nous ne changeons plus de modèle ",
+    "après cette évaluation.\n"
   ))
 }
 ```
