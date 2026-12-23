@@ -81,7 +81,7 @@ barplot(by_lab$task_missing_rate[o],
 )
 par(mar = c(4, 4, 2, 1))
 barplot(success_by_missing$success_rate[1:2],
-  names.arg = c("manquante", "observ<U+00E9>e"), ylim = c(0, 1),
-  ylab = "Taux de succ<U+00E8>s", main = "task_category"
+  names.arg = c("manquante", "observ\u00e9e"), ylim = c(0, 1),
+  ylab = "Taux de succ\u00e8s", main = "task_category"
 )
 dev.off()
