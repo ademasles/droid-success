@@ -66,8 +66,7 @@ fold_text <- paste0(
   sum(if (pls_better) gaps < 0 else gaps > 0), " plis sur ", length(gaps), ". ",
   if (abs(mean(gaps)) < gap_se) {
     paste0(
-      "Le cours conseille de regarder la variabilité du critère d'évaluation (cours 2, ",
-      "slide 32/52) : ici, elle ne permet pas de départager les deux modèles."
+      "Ici, la variabilité du critère d'évaluation ne permet pas de départager les deux modèles."
     )
   } else {
     ""

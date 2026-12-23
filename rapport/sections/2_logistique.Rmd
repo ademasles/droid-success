@@ -44,7 +44,7 @@ info_text <- if (!aic_beaten && !bic_beaten) {
     } else {
       ""
     },
-    " : la recherche pas à pas n'est pas exhaustive (slide 45/52) et s'arrête ici sur ",
+    " : la recherche pas à pas n'est pas exhaustive et s'arrête ici sur ",
     "un modèle qui n'est pas le meilleur pour son propre critère."
   )
 }
@@ -113,7 +113,7 @@ single_text <- if (nrow(singles) == 0) {
 
 Nous ajustons des régressions logistiques emboîtées sur les `r num(lg$n_train)` épisodes d'apprentissage : le modèle constant, le modèle avec le laboratoire et la catégorie de tâche seuls, puis le modèle complet avec les 74 variables de trajectoire. Dans le modèle complet, un coefficient n'est pas estimable : la fermeture moyenne de la pince et la moyenne de sa position mesurée sont la même colonne.
 
-Pour choisir les variables, nous partons du modèle « laboratoire + tâche » et ajoutons pas à pas la variable qui fait le plus baisser le critère, avec l'AIC ($\mathrm{AIC} = -2L + 2p$) ou le BIC ($\mathrm{BIC} = -2L + p\ln(n)$), où $L$ est la log-vraisemblance maximisée et $p$ le nombre de paramètres (cours 2, slides 27 et 28/52 ; sélection pas à pas ascendante, slide 45/52). Le BIC garde `r length(lg$vars_bic)` variables de trajectoire, l'AIC `r length(lg$vars_aic)` : le BIC pénalise plus chaque paramètre, car $\ln(n) \approx `r dec(log(lg$n_train), 1)`$ contre 2 pour l'AIC.`r info_text` Les trois premières variables ajoutées sont `r paste0("\x60", first_vars, "\x60", collapse = ", ")`. Le test du rapport de vraisemblance entre le modèle « laboratoire + tâche » et le modèle complet (`r lg$lrt_df` degrés de liberté) donne une p-valeur `r p_text` : la trajectoire apporte une information que le laboratoire et la tâche n'ont pas. Nous faisons ce test avec le modèle complet, fixé à l'avance, et non avec le modèle BIC, qui est choisi sur ces mêmes données. Comme les tests de la section 1.5, ce test suppose des épisodes indépendants, ce qui n'est pas le cas pour les épisodes d'un même téléopérateur : sa p-valeur est trop petite. La validation croisée par téléopérateur, qui ne fait pas cette hypothèse, conduit à la même conclusion.
+Pour choisir les variables, nous partons du modèle « laboratoire + tâche » et ajoutons pas à pas la variable qui fait le plus baisser le critère, avec l'AIC ($\mathrm{AIC} = -2L + 2p$) ou le BIC ($\mathrm{BIC} = -2L + p\ln(n)$), où $L$ est la log-vraisemblance maximisée et $p$ le nombre de paramètres. Le BIC garde `r length(lg$vars_bic)` variables de trajectoire, l'AIC `r length(lg$vars_aic)` : le BIC pénalise plus chaque paramètre, car $\ln(n) \approx `r dec(log(lg$n_train), 1)`$ contre 2 pour l'AIC.`r info_text` Les trois premières variables ajoutées sont `r paste0("\x60", first_vars, "\x60", collapse = ", ")`. Le test du rapport de vraisemblance entre le modèle « laboratoire + tâche » et le modèle complet (`r lg$lrt_df` degrés de liberté) donne une p-valeur `r p_text` : la trajectoire apporte une information que le laboratoire et la tâche n'ont pas. Nous faisons ce test avec le modèle complet, fixé à l'avance, et non avec le modèle BIC, qui est choisi sur ces mêmes données. Comme les tests de la section 1.5, ce test suppose des épisodes indépendants, ce qui n'est pas le cas pour les épisodes d'un même téléopérateur : sa p-valeur est trop petite. La validation croisée par téléopérateur, qui ne fait pas cette hypothèse, conduit à la même conclusion.
 
 ```{r lg-table, echo = FALSE}
 tab <- data.frame(

@@ -58,9 +58,9 @@ ridge_text <- if (reg$at_edge[["ridge"]]) {
 
 ## Régression logistique pénalisée
 
-Nous ajustons une régression logistique pénalisée (cours 3, slide 39/43) sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par téléopérateur.
+Nous ajustons une régression logistique pénalisée sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par téléopérateur.
 
-Ici, il y a bien plus d'épisodes que de variables : la pénalisation sert à gérer la forte corrélation entre variables, par exemple entre la position mesurée d'une articulation et sa position commandée (slides 13/43 et 20/43 pour le ridge, 37/43 pour l'elastic-net).
+Ici, il y a bien plus d'épisodes que de variables : la pénalisation sert à gérer la forte corrélation entre variables, par exemple entre la position mesurée d'une articulation et sa position commandée.
 
 ```{r reg-table, echo = FALSE}
 tab <- rbind(

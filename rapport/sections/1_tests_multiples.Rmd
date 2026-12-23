@@ -7,7 +7,7 @@ top <- head(tm$tests, 3)
 
 ## Tests multiples
 
-Pour chacune des `r tm$n_tests` variables quantitatives distinctes, nous comparons la moyenne des succès et celle des échecs par un test de Welch (`r paste0("\x60", tm$copies$variable, "\x60", collapse = ", ")` est la même colonne que `r paste0("\x60", tm$copies$same_as, "\x60", collapse = ", ")` et n'est testée qu'une fois). Avec `r tm$n_tests` tests, il faut contrôler les erreurs. Nous contrôlons le FWER, probabilité d'au moins un faux positif, par Bonferroni et par Holm, et le FDR, proportion attendue de faux positifs parmi les rejets, par Benjamini-Hochberg (cours 1 et TP1). Le seuil est `r dec(tm$alpha)`.
+Pour chacune des `r tm$n_tests` variables quantitatives distinctes, nous comparons la moyenne des succès et celle des échecs par un test de Welch (`r paste0("\x60", tm$copies$variable, "\x60", collapse = ", ")` est la même colonne que `r paste0("\x60", tm$copies$same_as, "\x60", collapse = ", ")` et n'est testée qu'une fois). Avec `r tm$n_tests` tests, il faut contrôler les erreurs. Nous contrôlons le FWER, probabilité d'au moins un faux positif, par Bonferroni et par Holm, et le FDR, proportion attendue de faux positifs parmi les rejets, par Benjamini-Hochberg. Le seuil est `r dec(tm$alpha)`.
 
 Sans correction, `r tm$n_rejected[["raw"]]` tests sur `r tm$n_tests` sont significatifs. Il en reste `r tm$n_rejected[["holm"]]` avec Holm (`r tm$n_rejected[["bonferroni"]]` avec Bonferroni) et `r tm$n_rejected[["bh"]]` avec Benjamini-Hochberg. Les corrections changent peu le résultat, car avec `r num(tm$n_train)` épisodes, même une très petite différence est significative.
 
