@@ -2,6 +2,14 @@
 
 Une entrée par décision, la plus récente en haut : date, décision, raison, qui.
 
+## 23/12/2026 (intégration, T16, T17)
+
+- T07 : `pos_grip_mean` est une copie exacte de `grip_mean` ; elle n'est testée qu'une fois (73 tests). (Anton)
+- T08 : la grille de la PLS-DA va jusqu'à 50 composantes, car à 20 l'erreur de validation croisée baissait encore ; celle de la sPLS-DA part d'une variable (1, 2, 3, 5, 10, 20, 40). Ces choix remplacent ceux du 21/12. Le minimum de la PLS-DA reste au bord de la grille, c'est dit dans le rapport. (Anton)
+- T10 : les cinq sélections BIC faites sur chaque jeu de quatre plis donnent aussi une erreur de validation croisée honnête pour la procédure BIC. Les sept sélections tournent en parallèle, avec un seul fil BLAS par processus : sans cela, un `glm` passait de moins d'une seconde à plusieurs minutes. Le test du rapport de vraisemblance compare « laboratoire + tâche » au modèle complet, fixé à l'avance, et non au modèle BIC, choisi sur les mêmes données. (Anton)
+- T16 : script `analyses/09_test.R` (le numéro 08 est pris par T13). Il n'ouvre le test que si le modèle retenu est écrit dans `config.yml` (`final_model`), choisi sur la seule validation croisée. Tous les candidats sont réajustés sur tout l'apprentissage et évalués une fois, avec et sans les épisodes immobiles. (Anton)
+- T17 : rapport assemblé dans `rapport/rapport.Rmd`, sections filles d'un niveau plus haut (`##`). `rapport/build.R` produit `rapport/Demasles_Harrek_rapport_MSDC.pdf` et le fichier de code `rapport/Demasles_Harrek_code_MSDC.R`. (Anton)
+
 ## 21/12/2026 (T06, T07, T08, T10)
 
 - Correction : `quantitative_vars()` renvoyait aussi `fold` après `add_split()`. Les modèles T11 et T13 avaient donc le numéro de pli comme variable explicative. `fold` est exclu dans `R/donnees.R`, un test le vérifie. T11 et T13 sont à relancer. (Nadim)
