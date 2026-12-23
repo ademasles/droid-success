@@ -36,7 +36,17 @@ knit_hooks$set(plot = function(x, options) {
 
 # Introduction {-}
 
-DROID est un grand jeu d'épisodes de manipulation robotique, collectés par téléopération dans plusieurs laboratoires. Chaque épisode est déclaré réussi ou non par son téléopérateur. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de variables qui résument la trajectoire du bras, du laboratoire et de la catégorie de tâche. Nous comparons les méthodes du cours avec un même critère, en validation croisée par téléopérateur. Le modèle retenu est fixé avant d'ouvrir l'échantillon de test, formé de téléopérateurs jamais vus. Ce test n'est évalué qu'une fois, et les autres modèles n'y figurent qu'à titre d'information.
+```{r intro-load, include = FALSE}
+desc <- readRDS(file.path("..", "resultats", "description.rds"))
+num <- function(x) format(x, big.mark = " ")
+pct <- function(x) paste0(format(round(100 * x, 1), decimal.mark = ","), " %")
+```
+
+Un bras qui ne bouge pas pendant tout un épisode a presque toujours échoué : `r num(desc$immobile$failures)` fois sur `r num(desc$immobile$episodes)` dans l'échantillon d'apprentissage. Mais ce cas extrême ne couvre que `r pct(desc$immobile$share_of_failures)` des échecs. Et quand le bras bouge, mais rate son geste ?
+
+DROID est un grand jeu de données de manipulation robotique. Des téléopérateurs pilotent à distance un bras à sept articulations et une pince, puis déclarent si l'épisode a réussi. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de la trajectoire du bras, du laboratoire et de la catégorie de tâche.
+
+Toutes les méthodes sont comparées avec le même critère, en validation croisée par téléopérateur : chaque pli est évalué sur des téléopérateurs que le modèle n'a pas vus. Le modèle retenu est choisi avant d'ouvrir l'échantillon de test, formé de téléopérateurs jamais vus. Ce test n'est évalué qu'une fois ; les autres modèles n'y figurent qu'à titre d'information.
 
 # Données et variable à expliquer
 

@@ -1,7 +1,16 @@
-Les variables de trajectoire sont mesurées sur tout l'épisode. Nos modèles distinguent donc un épisode réussi d'un échec une fois l'épisode fini, sans prédire le succès à l'avance.
+```{r limites-load, include = FALSE}
+manque <- readRDS(file.path("..", "resultats", "manque.rds"))
+ts <- readRDS(file.path("..", "resultats", "test.rds"))
+pct <- function(x) paste0(format(round(100 * x, 1), decimal.mark = ","), " %")
+sm <- manque$success_by_missing
+```
 
-Le succès est déclaré par le téléopérateur. Il n'est pas vérifié, et le niveau d'exigence peut changer d'un laboratoire ou d'un téléopérateur à l'autre.
+Notre modèle regarde l'épisode entier. Il distingue donc un épisode réussi d'un échec une fois l'épisode fini, mais il ne dit rien de l'issue au départ. Pour guider un robot en direct, il faudrait un autre modèle, nourri seulement par ce qui est déjà observé, avec sa propre évaluation.
 
-Le manque de la catégorie de tâche vient de notre rattachement aux fiches d'origine, et il dépend du succès. Les modèles portent sur les épisodes rattachés. L'imputation montre que le sens des effets ne change presque pas, mais la liste exacte des variables du lasso en dépend.
+Le succès, lui, est un jugement : c'est ce que déclare le téléopérateur. Le modèle apprend donc à reproduire ce jugement, avec son niveau d'exigence, qui peut changer d'un laboratoire à l'autre ou d'une personne à l'autre.
 
-Les téléopérateurs diffèrent beaucoup entre eux. L'erreur de validation croisée varie d'un pli à l'autre, et le test ne contient que quelques dizaines de téléopérateurs : son estimation de l'erreur est elle-même variable. Les p-valeurs des tests supposent des épisodes indépendants, ce qui n'est pas le cas pour un même téléopérateur.
+La catégorie de tâche manque pour `r pct(sm$episodes[1] / manque$n)` des épisodes, et ce manque dépend du succès. Nos modèles ne portent donc que sur les épisodes rattachés à une fiche d'origine. L'imputation ne change presque pas le sens des effets, mais la liste exacte des variables du lasso, elle, en dépend.
+
+Le test ne contient que `r ts$n_test_collectors` téléopérateurs. Un autre tirage donnerait une autre erreur mesurée, et les écarts entre plis le montrent déjà. Les p-valeurs supposent aussi que les épisodes sont indépendants, ce qui n'est pas le cas pour un même téléopérateur : elles sont donc trop petites.
+
+Enfin, tout repose sur un seul jeu de données. Rien ne dit que les mêmes signaux apparaissent avec d'autres robots ou d'autres tâches. Il faudrait le vérifier avant tout usage ailleurs.
