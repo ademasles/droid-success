@@ -61,11 +61,18 @@ cv_predict <- function(train, fit_predict) {
 # folds (pooling the folds would mix predictions from different fits; the AUC of the
 # constant model would then not be 0.5).
 cv_evaluate <- function(train, p) {
-  per_fold <- t(vapply(sort(unique(train$fold)), function(k) {
+  colMeans(cv_by_fold(train, p))
+}
+
+# The criteria on each held-out fold: one row per fold, named by the fold.
+cv_by_fold <- function(train, p) {
+  folds <- sort(unique(train$fold))
+  per_fold <- t(vapply(folds, function(k) {
     rows <- train$fold == k
     evaluate(train$success[rows], p[rows])
   }, numeric(3)))
-  colMeans(per_fold)
+  rownames(per_fold) <- folds
+  per_fold
 }
 
 # Reference model: the success rate of the training folds.

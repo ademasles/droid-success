@@ -61,7 +61,17 @@ immobile <- data.frame(
 )
 
 dir.create(cfg$results_dir, showWarnings = FALSE)
+# The folds of T05: size and success rate, to read the cross-validation errors.
+folds <- do.call(rbind, lapply(sort(unique(train$fold)), function(k) {
+  rows <- train$fold == k
+  data.frame(
+    fold = k, collectors = length(unique(train$collector[rows])), episodes = sum(rows),
+    share = mean(rows), success_rate = mean(train$success[rows])
+  )
+}))
+
 saveRDS(list(
+  folds = folds,
   n_all = nrow(d), n_model = nrow(m), n_train = nrow(train), n_test = sum(m$is_test),
   n_labs = nlevels(train$lab), n_tasks = nlevels(train$task_category),
   n_collectors_train = length(unique(train$collector)),

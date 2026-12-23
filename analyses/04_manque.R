@@ -63,7 +63,16 @@ fit_with <- update(fit_without, . ~ . + success)
 lrt <- anova(fit_without, fit_with, test = "Chisq")
 success_coef <- summary(fit_with)$coefficients["successTRUE", ]
 
+# Missing lab: how many of these episodes have a collector with a single lab known on the
+# collector's other episodes (T13 imputes the lab; it could have been copied for those).
+known_labs <- tapply(
+  as.character(d$lab), d$collector, function(x) length(unique(stats::na.omit(x)))
+)
+lab_missing <- is.na(d$lab)
+n_lab_from_collector <- sum(known_labs[as.character(d$collector[lab_missing])] == 1)
+
 saveRDS(list(
+  n_lab_missing = sum(lab_missing), n_lab_from_collector = n_lab_from_collector,
   n = nrow(d), patterns = patterns, by_match = by_match,
   success_by_missing = success_by_missing, by_lab = by_lab,
   means_by_missing = means_by_missing,

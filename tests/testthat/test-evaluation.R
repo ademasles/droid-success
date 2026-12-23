@@ -25,3 +25,13 @@ test_that("the constant model has an AUC of 0.5 in cross-validation", {
   res <- cv_evaluate(train, cv_predict(train, constant_model))
   expect_equal(unname(res["auc"]), 0.5)
 })
+
+test_that("the cross-validation estimate is the mean of the fold criteria", {
+  set.seed(3)
+  train <- data.frame(success = runif(100) < 0.7, fold = rep(1:5, 20))
+  p <- runif(100)
+  per_fold <- cv_by_fold(train, p)
+  expect_equal(dim(per_fold), c(5L, 3L))
+  expect_equal(rownames(per_fold), as.character(1:5))
+  expect_equal(colMeans(per_fold), cv_evaluate(train, p))
+})

@@ -20,12 +20,21 @@ x <- design(train)
 y <- as.numeric(train$success)
 
 alphas <- c(ridge = 0, elastic_net = 0.5, lasso = 1)
-fits <- lapply(alphas, function(a) {
+# Smallest lambda of the grid, as a share of the largest. 1e-4 is the glmnet default here
+# (n > p). With it, the minimum of the ridge was the last lambda of the grid: its grid goes
+# lower.
+ratios <- c(ridge = 1e-8, elastic_net = 1e-4, lasso = 1e-4)
+glmnet.control(eps = 1e-10) # without this, glmnet keeps lambda.min.ratio above 1e-6
+fits <- lapply(names(alphas), function(n) {
   cv.glmnet(x, y,
-    family = "binomial", alpha = a, foldid = train$fold,
-    type.measure = "deviance", keep = TRUE
+    family = "binomial", alpha = alphas[[n]], foldid = train$fold,
+    type.measure = "deviance", keep = TRUE, lambda.min.ratio = ratios[[n]]
   )
 })
+names(fits) <- names(alphas)
+glmnet.control(factory = TRUE)
+# TRUE if lambda.min is the smallest lambda of the grid (the minimum may then lie beyond).
+at_edge <- vapply(fits, function(cv) cv$lambda.min == min(cv$lambda), logical(1))
 
 # Common criterion on the out-of-fold predictions (fit.preval) at lambda.min and lambda.1se.
 at_lambda <- function(cv, which) {
@@ -54,6 +63,30 @@ reference <- rbind(
   }))))
 )
 
+# Cross-entropy on each fold, to compare the models fold by fold. The full logistic
+# regression (T10) is refitted here on the same folds for that comparison.
+oof <- function(cv, which) stats::plogis(cv$fit.preval[, match(cv[[which]], cv$lambda)])
+p_full <- suppressWarnings(cv_predict(train, function(a, b) {
+  f <- stats::reformulate(explanatory_vars(d), "success")
+  as.numeric(stats::predict(stats::glm(f, binomial, a), b, type = "response"))
+}))
+p_lasso <- oof(fits$lasso, "lambda.min")
+fold_ce <- data.frame(
+  fold = sort(unique(train$fold)),
+  ridge = cv_by_fold(train, oof(fits$ridge, "lambda.min"))[, "cross_entropy"],
+  elastic_net = cv_by_fold(train, oof(fits$elastic_net, "lambda.min"))[, "cross_entropy"],
+  lasso = cv_by_fold(train, p_lasso)[, "cross_entropy"],
+  lasso_1se = cv_by_fold(train, oof(fits$lasso, "lambda.1se"))[, "cross_entropy"],
+  full_logistic = cv_by_fold(train, p_full)[, "cross_entropy"],
+  constant = cv_by_fold(train, cv_predict(train, constant_model))[, "cross_entropy"]
+)
+# Share of predictions below 0.01 or above 0.99 on each fold, without and with penalty.
+extreme <- function(p) tapply(p < 0.01 | p > 0.99, train$fold, mean)
+extreme_share <- data.frame(
+  fold = fold_ce$fold, full_logistic = as.numeric(extreme(p_full)),
+  lasso = as.numeric(extreme(p_lasso))
+)
+
 # Variables kept by the lasso at lambda.1se, with their coefficients.
 lasso_coef <- as.matrix(coef(fits$lasso, s = "lambda.1se"))
 lasso_kept <- data.frame(variable = rownames(lasso_coef), coef = lasso_coef[, 1])
@@ -72,6 +105,7 @@ dir.create(cfg$results_dir, showWarnings = FALSE)
 saveRDS(list(
   results = results, reference = reference, lasso_kept = lasso_kept,
   without_immobile = without_immobile, n_train = nrow(train), n_columns = ncol(x),
+  at_edge = at_edge, fold_ce = fold_ce, extreme_share = extreme_share,
   fits = fits
 ), file.path(cfg$results_dir, "regularisation.rds"))
 

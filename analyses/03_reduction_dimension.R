@@ -92,6 +92,10 @@ summarise_cv <- function(cv, label) {
 cv_pls <- cv_plsda(function(a, b) plsda(a, b, ncomp = max_comp), max_comp)
 plsda_cv <- summarise_cv(cv_pls, "PLS-DA")
 best_ncomp <- plsda_cv$ncomp[which.min(plsda_cv$cross_entropy)]
+# Cross-entropy of each fold (rows) for each number of components (columns).
+plsda_fold_ce <- vapply(seq_len(max_comp), function(h) {
+  cv_by_fold(train, cv_pls$prob[, h])[, "cross_entropy"]
+}, numeric(length(unique(train$fold))))
 
 # sPLS-DA: two components, same number of variables kept on each, chosen by cross-validation
 # on the folds of T05. The grid starts at 1 variable: with 5 as its lowest value, the
@@ -121,7 +125,7 @@ saveRDS(list(
   max_comp = max_comp, keep_grid = keep_grid,
   eig = eig, inertia = inertia, n_kaiser = n_kaiser, n_80 = n_80,
   cor_circle = cor_circle, pc_sep = pc_sep,
-  plsda_cv = plsda_cv, best_ncomp = best_ncomp,
+  plsda_cv = plsda_cv, best_ncomp = best_ncomp, plsda_fold_ce = plsda_fold_ce,
   splsda_cv = splsda_cv, best_s = best_s, splsda_kept = splsda_kept,
   plsda_load1 = plsda_load1,
   # One row per model for the comparison table of T16.
