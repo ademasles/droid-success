@@ -46,6 +46,10 @@ Un bras qui ne bouge pas pendant tout un épisode a presque toujours échoué : 
 
 DROID est un grand jeu de données de manipulation robotique. Des téléopérateurs pilotent à distance un bras à sept articulations et une pince, puis déclarent si l'épisode a réussi. Nous avons choisi ce jeu parce que nous nous intéressons tous les deux à l'IA du monde physique, en particulier aux modèles du monde. La robotique est au cœur de ce domaine, et DROID est l'une de ses grandes bases de données. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de la trajectoire du bras, du laboratoire et de la catégorie de tâche.
 
+```{r intro-fig, echo = FALSE, out.width = "70%", fig.cap = "Une image du jeu DROID, prise par une caméra extérieure pendant un épisode : un bras robotique et des objets posés sur une table. Source : Khazatsky et al. (2024)."}
+knitr::include_graphics(file.path("img", "droid_camera.jpg"))
+```
+
 Toutes les méthodes sont comparées avec le même critère, en validation croisée par téléopérateur : chaque pli est évalué sur des téléopérateurs que le modèle n'a pas vus. Le modèle retenu est choisi avant d'ouvrir l'échantillon de test, formé de téléopérateurs jamais vus. Ce test n'est évalué qu'une fois ; les autres modèles n'y figurent qu'à titre d'information.
 
 # Données et variable à expliquer
