@@ -28,7 +28,7 @@ n_kept <- nrow(kept)
 n_kept_text <- if (n_kept <= 5) n_words[n_kept] else n_kept
 ```
 
-### Régression logistique pénalisée
+## Régression logistique pénalisée
 
 Nous ajustons une régression logistique pénalisée (cours 3, slide 39/43) sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par opérateur.
 

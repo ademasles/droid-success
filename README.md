@@ -23,7 +23,8 @@ renv::restore()            # installe les versions de renv.lock
 | `Rscript analyses/00_preparer_donnees.R` | Télécharge les données, vérifie l'empreinte, met le jeu typé en cache dans `data/` |
 | `Rscript verifier.R` | styler, lintr et tests, comme la CI |
 | `Rscript run_all.R` | Toutes les analyses dans l'ordre ; résultats dans `resultats/`, figures dans `figures/` |
-| `Rscript rapport/build.R` | Le rapport `Demasles_Harrek_rapport_MSDC.pdf`, à partir de `resultats/` |
+| `Rscript analyses/09_test.R` | Évaluation unique sur le test ; ne tourne que si `final_model` est rempli dans `config.yml` |
+| `Rscript rapport/build.R` | Le rapport `rapport/Demasles_Harrek_rapport_MSDC.pdf` et le code `rapport/Demasles_Harrek_code_MSDC.R`, à partir de `resultats/` |
 
 Sous Windows, si `Rscript` n'est pas dans le PATH, ouvrir R dans le dossier du dépôt et faire `source("verifier.R")`.
 

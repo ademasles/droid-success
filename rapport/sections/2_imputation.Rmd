@@ -17,7 +17,7 @@ ce_compare <- if (abs(ce_imp - ce_cc) < 0.005) {
 fewer_more <- if (imp$kept[["imputed"]] < imp$kept[["complete_cases"]]) "moins" else "plus"
 ```
 
-### Effet du traitement du manque
+## Effet du traitement du manque
 
 Nous refaisons le lasso après une imputation simple du laboratoire et de la catégorie de tâche avec `mice` (cours 5). Le modèle d'imputation utilise les dix indicateurs globaux de trajectoire, mais pas le succès : les valeurs imputées servent ensuite en validation croisée, et elles ne doivent pas porter d'information sur la réponse des épisodes de validation. L'apprentissage passe de `r num(imp$n_train[["complete_cases"]])` à `r num(imp$n_train[["imputed"]])` épisodes.
 

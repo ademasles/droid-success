@@ -107,7 +107,7 @@ single_text <- if (nrow(singles) == 0) {
 }
 ```
 
-### Régression logistique et sélection de variables
+## Régression logistique et sélection de variables
 
 Nous ajustons des régressions logistiques emboîtées sur les `r num(lg$n_train)` épisodes d'apprentissage : le modèle constant, le modèle avec le laboratoire et la catégorie de tâche seuls, puis le modèle complet avec les 74 variables de trajectoire. Dans le modèle complet, un coefficient n'est pas estimable : la fermeture moyenne de la pince et la moyenne de sa position mesurée sont la même colonne.
 
@@ -120,8 +120,8 @@ tab <- data.frame(
   entropie_mob = dec(cv$cross_entropy_mobile), auc_mob = dec(cv$auc_mobile)
 )
 knitr::kable(tab,
-  col.names = c("Modèle", "Var. de trajectoire", "Entropie croisée", "Erreur", "AUC",
-    "Entropie (sans immobiles)", "AUC (sans immobiles)"),
+  col.names = c("Modèle", "Var.", "Entropie croisée", "Erreur", "AUC",
+    "Entropie, sans immobiles", "AUC, sans immobiles"),
   caption = "Régressions logistiques : validation croisée par opérateur (moyenne sur les 5 plis)."
 )
 ```

@@ -33,7 +33,7 @@ spl_edge <- spl$keepX %in% range(rd$keep_grid)
 comp_word <- function(k) if (k == 1) "composante" else "composantes"
 ```
 
-### Réduction de dimension
+## Réduction de dimension
 
 **ACP.** Nous faisons une ACP normée des `r rd$n_vars` variables de trajectoire sur l'apprentissage (cours 4, slides 9 à 12/45). Les deux premières composantes expliquent `r pct(rd$inertia[1])` et `r pct(rd$inertia[2])` de l'inertie. Il faut `r rd$n_80` composantes pour atteindre 80 %, et `r rd$n_kaiser` ont une valeur propre supérieure à 1. Les 74 variables ne se résument donc pas à deux ou trois dimensions.
 

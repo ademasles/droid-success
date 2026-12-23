@@ -12,6 +12,7 @@ cache/
 rapport/*.md
 rapport/*.pdf
 rapport/*.typ
+rapport/Demasles_Harrek_code_MSDC.R
 
 # R
 .Rhistory

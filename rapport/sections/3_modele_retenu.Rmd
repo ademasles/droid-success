@@ -1,0 +1,160 @@
+```{r choix-load, include = FALSE}
+res_file <- function(f) file.path("..", "resultats", f)
+lg3 <- readRDS(res_file("logistique.rds"))
+reg3 <- readRDS(res_file("regularisation.rds"))
+rd3 <- readRDS(res_file("reduction_dimension.rds"))
+gam3 <- readRDS(res_file("gam.rds"))
+final <- yaml::read_yaml(file.path("..", "config.yml"))$default$final_model
+dec <- function(x, k = 3) format(round(x, k), decimal.mark = ",", nsmall = k)
+num <- function(x) format(x, big.mark = " ")
+crit <- c("cross_entropy", "error_rate", "auc")
+
+# One row per candidate model, with the names used by analyses/09_test.R.
+lg_row <- function(nm) lg3$cv[lg3$cv$model == nm, ]
+reg_row <- function(model, rule) {
+  reg3$results[reg3$results$model == model & reg3$results$lambda_rule == rule, ]
+}
+row <- function(model, size, r) data.frame(model = model, size = size, r[crit])
+meta <- "labo, tâche"
+plus_meta <- function(k) paste(k, "var. +", meta)
+cv_tab <- rbind(
+  row("Constant", "aucune", lg_row("Constant")),
+  row("Laboratoire + tâche", meta, lg_row("Laboratoire + tâche")),
+  row("Logistique complète", plus_meta(lg_row("Complet (74 var. + labo + tâche)")$n_trajectory_vars),
+    lg_row("Complet (74 var. + labo + tâche)")),
+  row("Logistique, sélection AIC", plus_meta(length(lg3$vars_aic)), lg_row("Sélection AIC")),
+  row("Logistique, sélection BIC", plus_meta(length(lg3$vars_bic)), lg_row("Sélection BIC")),
+  row("Ridge", paste(reg_row("ridge", "lambda.min")$nonzero, "coef."), reg_row("ridge", "lambda.min")),
+  row("Elastic-net", paste(reg_row("elastic_net", "lambda.min")$nonzero, "coef."),
+    reg_row("elastic_net", "lambda.min")),
+  row("Lasso (lambda.min)", paste(reg_row("lasso", "lambda.min")$nonzero, "coef."),
+    reg_row("lasso", "lambda.min")),
+  row("Lasso (lambda.1se)", paste(reg_row("lasso", "lambda.1se")$nonzero, "coef."),
+    reg_row("lasso", "lambda.1se")),
+  row(rd3$comparison$model[1], paste(rd3$best_ncomp, "comp."), rd3$comparison[1, ]),
+  row(rd3$comparison$model[2], paste(rd3$best_s$ncomp, "comp.,", rd3$best_s$keepX, "var."),
+    rd3$comparison[2, ]),
+  row("GAM", paste(length(gam3$smooth_vars), "effets lisses + tâche, labo"),
+    as.data.frame(t(gam3$cv["smooth", crit])))
+)
+rownames(cv_tab) <- NULL
+cv_tab <- cv_tab[order(cv_tab$cross_entropy), ]
+label <- function(m) {
+  m <- sub("lambda.min", "$\\lambda$ min", m, fixed = TRUE)
+  sub("lambda.1se", "$\\lambda$ 1se", m, fixed = TRUE)
+}
+ce_of <- function(m) cv_tab$cross_entropy[cv_tab$model == m]
+
+first <- cv_tab$model[1]
+second <- cv_tab$model[2]
+pls_name <- rd3$comparison$model[1]
+lasso_name <- "Lasso (lambda.min)"
+pls_edge <- rd3$best_ncomp == rd3$max_comp
+
+choice_text <- if (is.null(final)) {
+  "[À FIXER : le modèle retenu, à écrire dans `config.yml` (`final_model`) avant d'ouvrir le test.]"
+} else if (final == lasso_name) {
+  paste0(
+    "Nous retenons le lasso avec le $\\lambda$ qui minimise l'erreur de validation croisée. ",
+    if (ce_of(pls_name) < ce_of(lasso_name)) {
+      paste0(
+        "La PLS-DA fait un peu mieux (", dec(ce_of(pls_name)), " contre ", dec(ce_of(lasso_name)),
+        "), mais ",
+        if (pls_edge) {
+          paste0(
+            "son meilleur nombre de composantes est le bord de la grille (", rd3$max_comp,
+            ") : l'erreur baisse encore, et le modèle garde ", rd3$max_comp,
+            " directions pour ", rd3$n_columns, " colonnes, ce qui réduit peu la dimension. "
+          )
+        } else {
+          paste0("elle demande ", rd3$best_ncomp, " composantes. ")
+        },
+        "Son score doit aussi être recalibré en probabilité. "
+      )
+    } else {
+      ""
+    },
+    "Le lasso est une régression logistique : il donne directement une probabilité, ses ",
+    "coefficients portent sur les variables d'origine, et la pénalité gère la corrélation entre ",
+    "variables (cours 3). Les modèles plus parcimonieux font moins bien : ",
+    dec(ce_of("Logistique, sélection BIC")), " pour la sélection BIC, ",
+    dec(ce_of("Lasso (lambda.1se)")), " pour le lasso avec la règle d'un écart-type, ",
+    dec(ce_of(rd3$comparison$model[2])), " pour la sPLS-DA."
+  )
+} else if (final == pls_name) {
+  paste0(
+    "Nous retenons la PLS-DA à ", rd3$best_ncomp, " composantes, le meilleur modèle en ",
+    "validation croisée.",
+    if (pls_edge) " Son optimum est au bord de la grille : l'erreur baisse encore." else ""
+  )
+} else {
+  paste0("Nous retenons le modèle « ", label(final), " ».")
+}
+
+has_test <- file.exists(res_file("test.rds"))
+if (has_test) {
+  ts <- readRDS(res_file("test.rds"))
+  tr <- ts$results
+  tr <- tr[match(cv_tab$model, tr$model), ]
+  t_final <- tr[tr$model == ts$final_model, ]
+  t_const <- tr[tr$model == "Constant", ]
+  t_best <- tr$model[which.min(tr$cross_entropy)]
+  best_text <- if (t_best == ts$final_model) {
+    "C'est aussi le meilleur modèle sur le test."
+  } else {
+    paste0(
+      "Sur le test, le meilleur modèle est « ", label(t_best), " » (",
+      dec(min(tr$cross_entropy)), ")."
+    )
+  }
+}
+```
+
+Le tableau rassemble les modèles de la section 2, tous évalués avec le même critère sur les mêmes plis. Ils sont classés par entropie croisée en validation croisée. Les deux premiers sont « `r label(first)` » (`r dec(cv_tab$cross_entropy[1])`) et « `r label(second)` » (`r dec(cv_tab$cross_entropy[2])`), loin devant le modèle constant (`r dec(ce_of("Constant"))`).
+
+```{r choix-table, echo = FALSE}
+knitr::kable(
+  data.frame(
+    label(cv_tab$model), cv_tab$size, dec(cv_tab$cross_entropy), dec(cv_tab$error_rate),
+    dec(cv_tab$auc)
+  ),
+  col.names = c("Modèle", "Variables", "Entropie croisée", "Erreur", "AUC"),
+  caption = "Tous les modèles candidats : validation croisée par opérateur (moyenne sur les 5 plis)."
+)
+```
+
+`r choice_text`
+
+```{r test-text, echo = FALSE, results = "asis"}
+if (!has_test) {
+  cat("L'évaluation sur le test n'est pas encore faite.\n")
+} else {
+  cat(paste0(
+    "Le modèle est fixé, nous l'évaluons une seule fois sur le test : ", num(ts$n_test),
+    " épisodes de ", ts$n_test_collectors, " opérateurs jamais vus. Tous les modèles du ",
+    "tableau sont réajustés sur tout l'apprentissage avec les réglages choisis en validation ",
+    "croisée. Le modèle retenu obtient une entropie croisée de ", dec(t_final$cross_entropy),
+    " (", dec(ce_of(ts$final_model)), " en validation croisée), une erreur de ",
+    dec(t_final$error_rate), " et une AUC de ", dec(t_final$auc, 2), ". Le modèle constant ",
+    "obtient ", dec(t_const$cross_entropy), ". Sans les ", num(ts$n_test_immobile),
+    " épisodes immobiles du test, l'AUC du modèle retenu vaut ", dec(t_final$auc_mobile, 2),
+    ". ", best_text, " Nous ne changeons plus de modèle après cette évaluation.\n"
+  ))
+}
+```
+
+```{r test-table, echo = FALSE}
+if (has_test) {
+  knitr::kable(
+    data.frame(
+      label(tr$model), dec(tr$cross_entropy), dec(tr$error_rate), dec(tr$auc),
+      dec(tr$cross_entropy_mobile), dec(tr$auc_mobile)
+    ),
+    col.names = c(
+      "Modèle", "Entropie croisée", "Erreur", "AUC", "Entropie (sans immobiles)",
+      "AUC (sans immobiles)"
+    ),
+    caption = "Échantillon de test, évalué une seule fois après le choix du modèle."
+  )
+}
+```

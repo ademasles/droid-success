@@ -6,7 +6,7 @@ dec <- function(x, k = 3) format(round(x, k), decimal.mark = ",", nsmall = k)
 num <- function(x) format(round(x), big.mark = " ")
 ```
 
-### Modèle additif
+## Modèle additif
 
 Pour tester des effets non linéaires, nous ajustons un GAM logistique avec des effets lisses de cinq variables (cours 6) : les deux variables de trajectoire gardées par le lasso, la durée, la vitesse moyenne et le nombre d'actions de la pince. La catégorie de tâche entre comme facteur, et le laboratoire comme effet aléatoire (`bs = "re"`). Le modèle de référence est le même avec des effets linéaires.
 

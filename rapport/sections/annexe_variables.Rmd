@@ -1,0 +1,20 @@
+Une ligne du jeu est un épisode. La variable à expliquer est `success`, vraie si l'opérateur a déclaré l'épisode réussi.
+
+| Variable | Description |
+|---|---|
+| `lab` | Laboratoire. |
+| `task_category` | Catégorie de tâche proposée à l'opérateur (par exemple mettre un objet dans un contenant, ouvrir un tiroir, plier un tissu). |
+| `duration_s` | Durée de l'épisode (s). |
+| `path_len` | Distance parcourue par la pince (m). |
+| `mean_speed`, `max_speed` | Vitesse moyenne et vitesse maximale de la pince (m/s). |
+| `idle_frac` | Part des pas où la vitesse est inférieure à 1 cm/s. |
+| `mean_jerk` | Norme moyenne de la dérivée troisième de la position (à-coups). |
+| `grip_changes` | Nombre de fermetures et d'ouvertures de la pince. |
+| `grip_mean` | Fermeture moyenne de la pince (0 = ouverte, 1 = fermée). |
+| `z_range`, `xy_range` | Amplitude verticale, somme des amplitudes horizontales (m). |
+| `pos_j1_mean` … `pos_grip_max` | Position mesurée des articulations 1 à 7 et de la pince : moyenne, écart-type (`_sd`), minimum, maximum. |
+| `cmd_j1_mean` … `cmd_grip_max` | Mêmes statistiques pour la position commandée par l'opérateur. |
+
+Table: Variables explicatives. Les positions sont échantillonnées 15 fois par seconde.
+
+Ne sont pas des variables explicatives : l'opérateur, le lieu, la scène et la date (ils servent au découpage ou ne sont que des identifiants), la somme des récompenses et la présence de la consigne écrite (fuites de données), et l'indicateur d'épisode immobile (le bras ne bouge pas), qui sert seulement à calculer les critères sans ces épisodes.

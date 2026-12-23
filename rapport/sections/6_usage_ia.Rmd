@@ -1,0 +1,7 @@
+[À VALIDER PAR ANTON ET NADIM AVANT L'ENVOI. Ce paragraphe doit dire exactement ce que chacun a fait. Proposition de départ, à corriger :]
+
+Nous avons utilisé un assistant d'IA conversationnel pour : [à compléter, par exemple l'extraction et le rattachement des données, l'écriture d'une partie des scripts d'analyse et de leurs tests, la relecture croisée du code, le script qui construit le rapport, des premières versions de certains paragraphes].
+
+Nous avons vérifié nous-mêmes : [à compléter, par exemple les choix de méthode, la relecture de chaque script, les résultats, chaque formule par rapport aux slides du cours].
+
+Tous les chiffres du rapport sont calculés par le code du dépôt. Aucun n'est tapé à la main.

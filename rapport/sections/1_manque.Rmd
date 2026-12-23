@@ -5,7 +5,7 @@ num <- function(x) format(x, big.mark = " ")
 sm <- manque$success_by_missing
 ```
 
-### Données manquantes
+## Données manquantes
 
 Les variables de trajectoire sont complètes. Le manque porte sur les métadonnées : la catégorie de tâche manque pour `r num(sm$episodes[1])` épisodes (`r pct(sm$episodes[1] / manque$n)`), le laboratoire pour `r num(sm$episodes[3])` (`r pct(sm$episodes[3] / manque$n)`).
 

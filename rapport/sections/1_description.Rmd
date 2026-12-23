@@ -9,7 +9,7 @@ med <- desc$medians
 med_of <- function(v, col) med[med$variable == v, col]
 ```
 
-### Description des données
+## Description des données
 
 Cette description porte sur l'échantillon d'apprentissage seulement : `r num(desc$n_train)` épisodes, collectés par `r desc$n_collectors_train` téléopérateurs dans `r desc$n_labs` laboratoires. Le taux de succès y vaut `r pct(desc$success_rate_train)`. Les classes sont donc déséquilibrées : prédire « succès » partout donne déjà `r pct(1 - desc$success_rate_train)` d'erreur.
 

@@ -1,0 +1,110 @@
+---
+title: "Qu'est-ce qui distingue un épisode robotique réussi d'un échec ?"
+subtitle: "Projet de modélisation statistique des données complexes (A. Gégout-Petit)"
+author: "Anton Demasles et Nadim Harrek"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+lang: fr
+region: FR
+papersize: a4
+fontsize: 10pt
+margin:
+  x: 2cm
+  y: 2cm
+section-numbering: "1.1"
+page-numbering: "1"
+header-includes:
+  - |
+    ```{=typst}
+    #show table: set text(size: 0.85em)
+    #show figure: set block(breakable: true)
+    #show figure.caption: set text(size: 0.9em)
+    ```
+---
+
+```{r setup, include = FALSE}
+library(knitr)
+# The child sections are in sections/ but read ../resultats and ../figures from rapport/.
+opts_knit$set(root.dir = normalizePath("."))
+opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, comment = "")
+# Figures as markdown images with a width, which pandoc passes on to typst.
+knit_hooks$set(plot = function(x, options) {
+  w <- if (is.null(options$out.width)) "80%" else options$out.width
+  cap <- if (is.null(options$fig.cap)) "" else options$fig.cap
+  sprintf("\n![%s](%s){width=%s}\n\n", cap, x, w)
+})
+```
+
+# Introduction {-}
+
+DROID est un grand jeu d'épisodes de manipulation robotique, collectés par téléopération dans plusieurs laboratoires. Chaque épisode est déclaré réussi ou non par son opérateur. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de variables qui résument la trajectoire du bras, du laboratoire et de la catégorie de tâche. Nous comparons les méthodes du cours avec un même critère, en validation croisée par opérateur, puis nous évaluons le modèle retenu une seule fois sur des opérateurs jamais vus.
+
+Le code est dans le dépôt <https://github.com/ademasles/droid-success>. Le script `run_all.R` refait toutes les analyses, et `rapport/build.R` construit ce rapport à partir de leurs résultats.
+
+# Données et variable à expliquer
+
+```{r child = "sections/1_donnees.Rmd"}
+```
+
+```{r child = "sections/1_description.Rmd"}
+```
+
+```{r child = "sections/1_manque.Rmd"}
+```
+
+```{r child = "sections/1_tests_multiples.Rmd"}
+```
+
+# Tentatives de modélisation et évaluation
+
+Tous les modèles de cette section suivent le protocole de la section 1 : mêmes épisodes, mêmes variables, mêmes plis par opérateur, même critère. L'échantillon de test n'est pas utilisé.
+
+```{r child = "sections/2_logistique.Rmd"}
+```
+
+```{r child = "sections/2_regularisation.Rmd"}
+```
+
+```{r child = "sections/2_reduction_dimension.Rmd"}
+```
+
+```{r child = "sections/2_gam.Rmd"}
+```
+
+```{r child = "sections/2_imputation.Rmd"}
+```
+
+# Modèle retenu et pourquoi
+
+```{r child = "sections/3_modele_retenu.Rmd"}
+```
+
+# Interprétation
+
+```{r child = "sections/4_interpretation.Rmd"}
+```
+
+# Limites
+
+```{r child = "sections/5_limites.Rmd"}
+```
+
+# Usage de l'IA
+
+```{r child = "sections/6_usage_ia.Rmd"}
+```
+
+# Annexes {-}
+
+## Tests multiples {-}
+
+```{r child = "sections/annexe_tests_multiples.Rmd"}
+```
+
+## Dictionnaire des variables {-}
+
+```{r child = "sections/annexe_variables.Rmd"}
+```
+
+## Code {-}
+
+Le code complet est joint au rapport dans `Demasles_Harrek_code_MSDC.R`, qui rassemble les fonctions de `R/` et les scripts de `analyses/` dans l'ordre d'exécution. Il est aussi dans le dépôt cité en introduction.
