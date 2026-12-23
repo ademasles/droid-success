@@ -15,7 +15,7 @@ Nous regardons donc aussi la taille de la différence : l'écart des moyennes di
 
 Pour comparer les laboratoires, nous testons l'égalité des taux de succès pour chacune des `r tm$lab_rejected[["pairs"]]` paires. `r tm$lab_rejected[["holm"]]` paires diffèrent après Holm, et `r tm$lab_rejected[["bh"]]` après Benjamini-Hochberg.
 
-Toutes ces p-valeurs supposent des épisodes indépendants. Or les épisodes d'un même opérateur se ressemblent : les p-valeurs sont trop petites, pour les variables comme pour les laboratoires. Seul l'ordre des variables est à retenir.
+Toutes ces p-valeurs supposent des épisodes indépendants. Or les épisodes d'un même téléopérateur se ressemblent : les p-valeurs sont trop petites, pour les variables comme pour les laboratoires. Seul l'ordre des variables est à retenir.
 
 ```{r tm-fig, echo = FALSE, out.width = "70%", fig.cap = "Les 20 plus grandes différences standardisées entre succès et échecs. En foncé, les tests rejetés après Holm au seuil de 5 %."}
 knitr::include_graphics(file.path("..", "figures", "tests_multiples.png"))

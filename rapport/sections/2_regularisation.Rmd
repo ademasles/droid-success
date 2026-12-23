@@ -26,13 +26,41 @@ kept_text <- if (length(kept_text) > 1) {
 n_words <- c("une", "deux", "trois", "quatre", "cinq")
 n_kept <- nrow(kept)
 n_kept_text <- if (n_kept <= 5) n_words[n_kept] else n_kept
+pct <- function(x) paste0(format(round(100 * x, 1), decimal.mark = ","), " %")
+# Fold-by-fold comparison of the full logistic regression (no penalty) and the lasso.
+fce <- reg$fold_ce
+gap_full <- fce$full_logistic - fce$lasso
+worst <- which.max(gap_full)
+others <- max(abs(gap_full[-worst]))
+ext <- reg$extreme_share[worst, ]
+ext_text <- if (ext$full_logistic > ext$lasso) {
+  paste0(
+    " Sur ce pli, ", pct(ext$full_logistic), " des probabilités de la logistique complète ",
+    "sont sous 0,01 ou au-dessus de 0,99, contre ", pct(ext$lasso), " pour le lasso. La ",
+    "pénalité modère ces prédictions extrêmes, qui coûtent cher en entropie croisée quand elles ",
+    "se trompent."
+  )
+} else {
+  ""
+}
+ridge_text <- if (reg$at_edge[["ridge"]]) {
+  paste(
+    "Pour le ridge, même avec une grille de $\\lambda$ prolongée vers le bas, le minimum reste",
+    "au plus petit $\\lambda$ : sa ligne n'est pas forcément son optimum."
+  )
+} else {
+  paste(
+    "Pour le ridge, la grille de $\\lambda$ descend plus bas que la grille par défaut, où le minimum",
+    "tombait sur le dernier point."
+  )
+}
 ```
 
 ## Régression logistique pénalisée
 
-Nous ajustons une régression logistique pénalisée (cours 3, slide 39/43) sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par opérateur.
+Nous ajustons une régression logistique pénalisée (cours 3, slide 39/43) sur les `r num(reg$n_train)` épisodes d'apprentissage. Les variables explicatives sont les 74 variables de trajectoire et les indicatrices du laboratoire et de la catégorie de tâche, soit `r reg$n_columns` colonnes. Elles sont centrées réduites. Trois pénalités sont comparées : ridge ($\alpha = 0$), lasso ($\alpha = 1$) et elastic-net ($\alpha = 0{,}5$). Le paramètre $\lambda$ est choisi par validation croisée sur les cinq plis par téléopérateur.
 
-Ici, la pénalisation ne sert pas à traiter un cas $n \ll p$ : il y a bien plus d'épisodes que de variables. Elle sert à gérer la forte corrélation entre variables, par exemple entre la position mesurée d'une articulation et sa position commandée (slides 13/43 et 20/43 pour le ridge, 38/43 pour l'elastic-net).
+Ici, la pénalisation ne sert pas à traiter un cas $n \ll p$ : il y a bien plus d'épisodes que de variables. Elle sert à gérer la forte corrélation entre variables, par exemple entre la position mesurée d'une articulation et sa position commandée (slides 13/43 et 20/43 pour le ridge, 37/43 pour l'elastic-net).
 
 ```{r reg-table, echo = FALSE}
 tab <- rbind(
@@ -43,9 +71,11 @@ tab <- rbind(
     auc = dec(res$auc))
 )
 knitr::kable(tab, col.names = c("Modèle", "lambda", "Coef. non nuls", "Entropie croisée", "Erreur", "AUC"),
-  caption = "Validation croisée par opérateur (moyenne sur les 5 plis).")
+  caption = "Validation croisée par téléopérateur (moyenne sur les 5 plis).")
 ```
 
-Le laboratoire et la tâche seuls font moins bien que le modèle constant. Les variables de trajectoire, au contraire, apportent beaucoup : avec $\lambda$ minimisant l'erreur de validation croisée, le lasso descend à une entropie croisée de `r dec(row_of("lasso", "lambda.min")$cross_entropy)`, contre `r dec(ref$cross_entropy[1])` pour le modèle constant, avec une AUC de `r dec(row_of("lasso", "lambda.min")$auc, 2)`. Il garde `r row_of("lasso", "lambda.min")$nonzero` coefficients.
+Le laboratoire et la tâche seuls font moins bien que le modèle constant. Les variables de trajectoire, au contraire, apportent beaucoup : avec $\lambda$ minimisant l'erreur de validation croisée, le lasso descend à une entropie croisée de `r dec(row_of("lasso", "lambda.min")$cross_entropy)`, contre `r dec(ref$cross_entropy[1])` pour le modèle constant, avec une AUC de `r dec(row_of("lasso", "lambda.min")$auc, 2)`. Il garde `r row_of("lasso", "lambda.min")$nonzero` coefficients. `r ridge_text`
 
-La règle « un écart-type » choisit un $\lambda$ bien plus grand (`r format(signif(row_of("lasso", "lambda.1se")$lambda, 2), decimal.mark = ",")` contre `r format(signif(row_of("lasso", "lambda.min")$lambda, 2), decimal.mark = ",")`), et le lasso ne garde alors que `r n_kept_text` coefficients : `r kept_text`. Son entropie croisée remonte à `r dec(row_of("lasso", "lambda.1se")$cross_entropy)`, pour une AUC de `r dec(row_of("lasso", "lambda.1se")$auc, 2)`. Ces signes se lisent simplement. Plus le robot passe de temps à l'arrêt, moins l'épisode réussit. Plus l'ouverture commandée de la pince varie, c'est-à-dire plus la pince s'ouvre et se ferme au cours de l'épisode, plus il réussit. Le laboratoire n'apparaît qu'à travers une seule indicatrice : à trajectoire égale, les épisodes de ce laboratoire réussissent un peu plus souvent que ceux des autres. Ce sont des associations, pas des effets causaux. L'erreur de validation croisée varie beaucoup d'un pli à l'autre, parce que les taux de succès diffèrent beaucoup entre opérateurs. L'écart-type est donc grand, et cette règle pénalise trop.
+Sans pénalité, la logistique complète fait `r dec(mean(fce$full_logistic))` (section 2.1). L'écart avec le lasso vient surtout du pli `r fce$fold[worst]` (`r dec(fce$full_logistic[worst])` contre `r dec(fce$lasso[worst])`) ; sur les autres plis, il ne dépasse pas `r dec(others)`.`r ext_text`
+
+La règle « un écart-type » choisit un $\lambda$ bien plus grand (`r format(signif(row_of("lasso", "lambda.1se")$lambda, 2), decimal.mark = ",")` contre `r format(signif(row_of("lasso", "lambda.min")$lambda, 2), decimal.mark = ",")`), et le lasso ne garde alors que `r n_kept_text` coefficients : `r kept_text`. Son entropie croisée remonte à `r dec(row_of("lasso", "lambda.1se")$cross_entropy)`, pour une AUC de `r dec(row_of("lasso", "lambda.1se")$auc, 2)`. Ces signes se lisent simplement. Plus le robot passe de temps à l'arrêt, moins l'épisode réussit. Plus l'ouverture commandée de la pince varie, c'est-à-dire plus la pince s'ouvre et se ferme au cours de l'épisode, plus il réussit. Le laboratoire n'apparaît qu'à travers une seule indicatrice : à trajectoire égale, les épisodes de ce laboratoire réussissent un peu plus souvent que ceux des autres. Ce sont des associations, pas des effets causaux. L'erreur de validation croisée varie beaucoup d'un pli à l'autre, parce que les taux de succès diffèrent beaucoup entre téléopérateurs. L'écart-type est donc grand, et cette règle pénalise trop.

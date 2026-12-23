@@ -1,7 +1,7 @@
 Les variables de trajectoire sont mesurées sur tout l'épisode. Nos modèles distinguent donc un épisode réussi d'un échec une fois l'épisode fini. Ils ne prédisent pas le succès à l'avance.
 
-Le succès est déclaré par l'opérateur. Il n'est pas vérifié, et le niveau d'exigence peut changer d'un laboratoire ou d'un opérateur à l'autre.
+Le succès est déclaré par le téléopérateur. Il n'est pas vérifié, et le niveau d'exigence peut changer d'un laboratoire ou d'un téléopérateur à l'autre.
 
 Le manque de la catégorie de tâche vient de notre rattachement aux fiches d'origine, et il dépend du succès. Les modèles portent sur les épisodes rattachés. L'imputation montre que le sens des effets ne change presque pas, mais la liste exacte des variables du lasso en dépend.
 
-Les opérateurs diffèrent beaucoup entre eux. L'erreur de validation croisée varie d'un pli à l'autre, et le test ne contient que quelques dizaines d'opérateurs : son estimation de l'erreur est elle-même variable. Les p-valeurs des tests supposent des épisodes indépendants, ce qui n'est pas le cas pour un même opérateur.
+Les téléopérateurs diffèrent beaucoup entre eux. L'erreur de validation croisée varie d'un pli à l'autre, et le test ne contient que quelques dizaines d'téléopérateurs : son estimation de l'erreur est elle-même variable. Les p-valeurs des tests supposent des épisodes indépendants, ce qui n'est pas le cas pour un même téléopérateur.

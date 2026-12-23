@@ -36,7 +36,7 @@ knit_hooks$set(plot = function(x, options) {
 
 # Introduction {-}
 
-DROID est un grand jeu d'épisodes de manipulation robotique, collectés par téléopération dans plusieurs laboratoires. Chaque épisode est déclaré réussi ou non par son opérateur. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de variables qui résument la trajectoire du bras, du laboratoire et de la catégorie de tâche. Nous comparons les méthodes du cours avec un même critère, en validation croisée par opérateur, puis nous évaluons le modèle retenu une seule fois sur des opérateurs jamais vus.
+DROID est un grand jeu d'épisodes de manipulation robotique, collectés par téléopération dans plusieurs laboratoires. Chaque épisode est déclaré réussi ou non par son téléopérateur. Nous cherchons ce qui distingue un épisode réussi d'un échec, à partir de variables qui résument la trajectoire du bras, du laboratoire et de la catégorie de tâche. Nous comparons les méthodes du cours avec un même critère, en validation croisée par téléopérateur. Le modèle retenu est fixé avant d'ouvrir l'échantillon de test, formé de téléopérateurs jamais vus. Ce test n'est évalué qu'une fois ; les autres modèles y sont donnés à titre d'information, et nous ne changeons plus de modèle ensuite.
 
 Le code est dans le dépôt <https://github.com/ademasles/droid-success>. Le script `run_all.R` refait toutes les analyses, et `rapport/build.R` construit ce rapport à partir de leurs résultats.
 
@@ -56,7 +56,7 @@ Le code est dans le dépôt <https://github.com/ademasles/droid-success>. Le scr
 
 # Tentatives de modélisation et évaluation
 
-Tous les modèles de cette section suivent le protocole de la section 1 : mêmes épisodes, mêmes variables, mêmes plis par opérateur, même critère. L'échantillon de test n'est pas utilisé.
+Tous les modèles de cette section suivent le protocole de la section 1 : mêmes épisodes, mêmes variables, mêmes plis par téléopérateur, même critère. L'échantillon de test n'est pas utilisé.
 
 ```{r child = "sections/2_logistique.Rmd"}
 ```

@@ -51,41 +51,57 @@ pls_name <- rd3$comparison$model[1]
 lasso_name <- "Lasso (lambda.min)"
 pls_edge <- rd3$best_ncomp == rd3$max_comp
 
+# PLS-DA against the lasso, fold by fold.
+gaps <- rd3$plsda_fold_ce[, rd3$best_ncomp] - reg3$fold_ce$lasso
+gap_se <- stats::sd(gaps) / sqrt(length(gaps))
+signed <- function(x) paste0(ifelse(x < 0, "\u2212", "+"), dec(abs(x)))
+pls_better <- mean(gaps) < 0
+fold_text <- paste0(
+  "Pli par pli, l'écart d'entropie croisée entre la PLS-DA et le lasso (PLS-DA moins lasso) ",
+  "vaut ", paste(signed(gaps), collapse = " ; "), ". Sa moyenne, ", signed(mean(gaps)),
+  if (abs(mean(gaps)) < gap_se) ", est plus petite que " else ", dépasse ",
+  "son erreur-type, ", dec(gap_se), " (l'écart-type des cinq écarts divisé par $\\sqrt{5}$, ",
+  "comme pour la règle d'un écart-type de la section 2.2). ",
+  if (pls_better) "La PLS-DA" else "Le lasso", " ne fait mieux que sur ",
+  sum(if (pls_better) gaps < 0 else gaps > 0), " plis sur ", length(gaps), ". ",
+  if (abs(mean(gaps)) < gap_se) {
+    paste0(
+      "Le cours conseille de regarder la variabilité du critère d'évaluation (cours 2, ",
+      "slide 32/52) : ici, elle ne permet pas de départager les deux modèles."
+    )
+  } else {
+    ""
+  }
+)
+
+nz_lasso <- reg_row("lasso", "lambda.min")$nonzero
 choice_text <- if (is.null(final)) {
   "[À FIXER : le modèle retenu, à écrire dans `config.yml` (`final_model`) avant d'ouvrir le test.]"
 } else if (final == lasso_name) {
   paste0(
     "Nous retenons le lasso avec le $\\lambda$ qui minimise l'erreur de validation croisée. ",
-    if (ce_of(pls_name) < ce_of(lasso_name)) {
+    "À performance égale, nous prenons le modèle qui se lit le mieux. Le lasso est une ",
+    "régression logistique : il donne directement une probabilité, et ses coefficients portent ",
+    "sur les variables d'origine. Avec ", nz_lasso, " coefficients non nuls, il n'est pas ",
+    "parcimonieux, mais il reste lisible. La PLS-DA donne un score qu'il faut recalibrer, et ",
+    "ses ", rd3$best_ncomp, " composantes mélangent toutes les variables.",
+    if (pls_edge) {
       paste0(
-        "La PLS-DA fait un peu mieux (", dec(ce_of(pls_name)), " contre ", dec(ce_of(lasso_name)),
-        "), mais ",
-        if (pls_edge) {
-          paste0(
-            "son meilleur nombre de composantes est le bord de la grille (", rd3$max_comp,
-            ") : l'erreur baisse encore, et le modèle garde ", rd3$max_comp,
-            " directions pour ", rd3$n_columns, " colonnes, ce qui réduit peu la dimension. "
-          )
-        } else {
-          paste0("elle demande ", rd3$best_ncomp, " composantes. ")
-        },
-        "Son score doit aussi être recalibré en probabilité. "
+        " Son minimum est au bord de la grille : elle pourrait encore gagner un peu avec plus ",
+        "de composantes."
       )
     } else {
       ""
     },
-    "Le lasso est une régression logistique : il donne directement une probabilité, ses ",
-    "coefficients portent sur les variables d'origine, et la pénalité gère la corrélation entre ",
-    "variables (cours 3). Les modèles plus parcimonieux font moins bien : ",
+    " Les modèles plus simples font nettement moins bien : ",
     dec(ce_of("Logistique, sélection BIC")), " pour la sélection BIC, ",
     dec(ce_of("Lasso (lambda.1se)")), " pour le lasso avec la règle d'un écart-type, ",
     dec(ce_of(rd3$comparison$model[2])), " pour la sPLS-DA."
   )
 } else if (final == pls_name) {
   paste0(
-    "Nous retenons la PLS-DA à ", rd3$best_ncomp, " composantes, le meilleur modèle en ",
-    "validation croisée.",
-    if (pls_edge) " Son optimum est au bord de la grille : l'erreur baisse encore." else ""
+    "Nous retenons la PLS-DA à ", rd3$best_ncomp, " composantes, la meilleure en moyenne en ",
+    "validation croisée."
   )
 } else {
   paste0("Nous retenons le modèle « ", label(final), " ».")
@@ -119,9 +135,11 @@ knitr::kable(
     dec(cv_tab$auc)
   ),
   col.names = c("Modèle", "Variables", "Entropie croisée", "Erreur", "AUC"),
-  caption = "Tous les modèles candidats : validation croisée par opérateur (moyenne sur les 5 plis)."
+  caption = "Tous les modèles candidats : validation croisée par téléopérateur (moyenne sur les 5 plis)."
 )
 ```
+
+`r fold_text`
 
 `r choice_text`
 
@@ -131,7 +149,7 @@ if (!has_test) {
 } else {
   cat(paste0(
     "Le modèle est fixé, nous l'évaluons une seule fois sur le test : ", num(ts$n_test),
-    " épisodes de ", ts$n_test_collectors, " opérateurs jamais vus. Tous les modèles du ",
+    " épisodes de ", ts$n_test_collectors, " téléopérateurs jamais vus. Tous les modèles du ",
     "tableau sont réajustés sur tout l'apprentissage avec les réglages choisis en validation ",
     "croisée. Le modèle retenu obtient une entropie croisée de ", dec(t_final$cross_entropy),
     " (", dec(ce_of(ts$final_model)), " en validation croisée), une erreur de ",

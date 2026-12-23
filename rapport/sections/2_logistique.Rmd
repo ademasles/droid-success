@@ -95,14 +95,16 @@ single_text <- if (nrow(singles) == 0) {
   ""
 } else {
   paste0(
-    "Les indicateurs globaux se lisent mieux. Toutes choses égales par ailleurs, ",
+    "Les indicateurs globaux se lisent mieux. À valeurs fixées des autres variables du ",
+    "modèle, ",
     "une hausse d'un écart-type multiplie la cote de succès ",
     if (length(or_parts) > 1) {
       paste(paste(head(or_parts, -1), collapse = ", "), "et", tail(or_parts, 1))
     } else {
       or_parts
     },
-    "."
+    ". Ces indicateurs restent liés entre eux (par exemple les vitesses moyenne et ",
+    "maximale) : ces rapports de cotes se lisent avec prudence."
   )
 }
 ```
@@ -111,7 +113,7 @@ single_text <- if (nrow(singles) == 0) {
 
 Nous ajustons des régressions logistiques emboîtées sur les `r num(lg$n_train)` épisodes d'apprentissage : le modèle constant, le modèle avec le laboratoire et la catégorie de tâche seuls, puis le modèle complet avec les 74 variables de trajectoire. Dans le modèle complet, un coefficient n'est pas estimable : la fermeture moyenne de la pince et la moyenne de sa position mesurée sont la même colonne.
 
-Pour choisir les variables, nous partons du modèle « laboratoire + tâche » et ajoutons pas à pas la variable qui fait le plus baisser le critère, avec l'AIC ($\mathrm{AIC} = -2L + 2p$) ou le BIC ($\mathrm{BIC} = -2L + p\ln(n)$), où $L$ est la log-vraisemblance maximisée et $p$ le nombre de paramètres (cours 2, slides 27 et 28/52 ; sélection pas à pas ascendante, slide 45/52). Le BIC garde `r length(lg$vars_bic)` variables de trajectoire, l'AIC `r length(lg$vars_aic)`.`r info_text` Le BIC pénalise plus chaque paramètre : avec $n$ grand, $\ln(n) \approx `r dec(log(lg$n_train), 1)`$ contre 2 pour l'AIC. Les trois premières variables ajoutées sont `r paste0("\x60", first_vars, "\x60", collapse = ", ")`. Le test du rapport de vraisemblance entre le modèle « laboratoire + tâche » et le modèle complet (`r lg$lrt_df` degrés de liberté) donne une p-valeur `r p_text` : la trajectoire apporte une information que le laboratoire et la tâche n'ont pas. Nous faisons ce test avec le modèle complet, fixé à l'avance, et non avec le modèle BIC, qui est choisi sur ces mêmes données.
+Pour choisir les variables, nous partons du modèle « laboratoire + tâche » et ajoutons pas à pas la variable qui fait le plus baisser le critère, avec l'AIC ($\mathrm{AIC} = -2L + 2p$) ou le BIC ($\mathrm{BIC} = -2L + p\ln(n)$), où $L$ est la log-vraisemblance maximisée et $p$ le nombre de paramètres (cours 2, slides 27 et 28/52 ; sélection pas à pas ascendante, slide 45/52). Le BIC garde `r length(lg$vars_bic)` variables de trajectoire, l'AIC `r length(lg$vars_aic)`.`r info_text` Le BIC pénalise plus chaque paramètre : avec $n$ grand, $\ln(n) \approx `r dec(log(lg$n_train), 1)`$ contre 2 pour l'AIC. Les trois premières variables ajoutées sont `r paste0("\x60", first_vars, "\x60", collapse = ", ")`. Le test du rapport de vraisemblance entre le modèle « laboratoire + tâche » et le modèle complet (`r lg$lrt_df` degrés de liberté) donne une p-valeur `r p_text` : la trajectoire apporte une information que le laboratoire et la tâche n'ont pas. Nous faisons ce test avec le modèle complet, fixé à l'avance, et non avec le modèle BIC, qui est choisi sur ces mêmes données. Comme les tests de la section 1.5, ce test suppose des épisodes indépendants, ce qui n'est pas le cas pour les épisodes d'un même téléopérateur : sa p-valeur est trop petite. La validation croisée par téléopérateur, qui ne fait pas cette hypothèse, conduit à la même conclusion.
 
 ```{r lg-table, echo = FALSE}
 tab <- data.frame(
@@ -120,13 +122,16 @@ tab <- data.frame(
   entropie_mob = dec(cv$cross_entropy_mobile), auc_mob = dec(cv$auc_mobile)
 )
 knitr::kable(tab,
-  col.names = c("Modèle", "Var.", "Entropie croisée", "Erreur", "AUC",
+  col.names = c("Modèle", "Var. de traj.", "Entropie croisée", "Erreur", "AUC",
     "Entropie, sans immobiles", "AUC, sans immobiles"),
-  caption = "Régressions logistiques : validation croisée par opérateur (moyenne sur les 5 plis)."
+  caption = paste(
+    "Régressions logistiques : validation croisée par téléopérateur (moyenne sur les 5 plis).",
+    "Var. de traj. : nombre de variables de trajectoire, en plus du laboratoire et de la tâche."
+  )
 )
 ```
 
-En validation croisée par opérateur, le modèle « laboratoire + tâche » fait moins bien que le modèle constant (entropie croisée `r dec(meta$cross_entropy)` contre `r dec(const$cross_entropy)`). Un opérateur jamais vu ne se comporte pas comme les autres opérateurs de son laboratoire. Les variables de trajectoire, elles, améliorent nettement la prédiction. Le modèle BIC atteint une entropie croisée de `r dec(bic$cross_entropy)` et une AUC de `r dec(bic$auc, 2)`, le modèle AIC `r dec(aic$cross_entropy)` et `r dec(aic$auc, 2)`, le modèle complet `r dec(full$cross_entropy)` et `r dec(full$auc, 2)`. Les trois modèles sont proches : sélectionner les variables ne coûte presque rien en prédiction et rend le modèle plus lisible. Sans les épisodes immobiles, l'AUC du modèle BIC passe à `r dec(bic$auc_mobile, 2)`.
+En validation croisée par téléopérateur, le modèle « laboratoire + tâche » fait moins bien que le modèle constant (entropie croisée `r dec(meta$cross_entropy)` contre `r dec(const$cross_entropy)`). Un téléopérateur jamais vu ne se comporte pas comme les autres téléopérateurs de son laboratoire. Les variables de trajectoire, elles, améliorent nettement la prédiction. Le modèle BIC atteint une entropie croisée de `r dec(bic$cross_entropy)` et une AUC de `r dec(bic$auc, 2)`, le modèle AIC `r dec(aic$cross_entropy)` et `r dec(aic$auc, 2)`, le modèle complet `r dec(full$cross_entropy)` et `r dec(full$auc, 2)`. Les trois modèles sont proches : sélectionner les variables ne coûte presque rien en prédiction et rend le modèle plus lisible. Sans les épisodes immobiles, l'AUC du modèle BIC passe à `r dec(bic$auc_mobile, 2)`.
 
 Dans les lignes « Sélection BIC » et « Sélection AIC », les variables ont été choisies une fois, sur tout l'échantillon d'apprentissage, puis le modèle choisi a été réajusté sur chaque pli. Chaque pli a donc servi à choisir les variables qui le prédisent, et ces erreurs sont un peu optimistes. Pour le BIC, nous avons refait la sélection sur chacun des cinq jeux de quatre plis, et prédit chaque pli avec le modèle choisi sans lui. L'entropie croisée vaut alors `r dec(bic_folds$cross_entropy)`, contre `r dec(bic$cross_entropy)` : `r gap_text`. Les variables sont aussi très corrélées, par exemple la position mesurée et la position commandée d'une articulation, ce qui rend la sélection pas à pas instable : d'un jeu de plis à l'autre, le BIC garde de `r n_fold_vars[1]` à `r n_fold_vars[2]` variables de trajectoire, et seules `r n_stable` sont choisies les cinq fois.
 
