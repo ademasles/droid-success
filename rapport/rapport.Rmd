@@ -93,6 +93,10 @@ Tous les modèles de cette section suivent le protocole de la section 1 : mêmes
 ```{r child = "sections/6_usage_ia.Rmd"}
 ```
 
+```{=typst}
+#pagebreak()
+```
+
 # Annexes {-}
 
 ## Tests multiples {-}
