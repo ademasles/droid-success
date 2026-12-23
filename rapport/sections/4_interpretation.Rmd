@@ -46,7 +46,7 @@ if (file.exists(test_file)) {
 
 `r if (everywhere) paste0(words(code(key)), " ressortent dans toutes les méthodes. ") else "Les méthodes ne se rejoignent pas toutes sur les mêmes variables. "`Les deux plus grandes différences standardisées sont celles de `r words(code(key))` (`r words(dec(top$std_diff))`). La sélection BIC ajoute d'abord `r words(code(first_bic))`. Le lasso avec la règle d'un écart-type ne garde que `r words(code(lasso_vars))`, et la sPLS-DA à une composante garde `r words(code(spls_vars))`.
 
-`r if (usual) "Concrètement, un épisode réussi est d'abord un épisode où le bras s'arrête peu. L'ouverture commandée de la pince y varie davantage : le téléopérateur saisit et relâche sans doute un objet. C'est ce qu'on observe sur les vidéos. Un échec ressemble plus souvent à un bras qui attend, ou qui bouge sans que la pince n'agisse." else ""`
+`r if (usual) "Concrètement, oublions ces noms de variables, à peine lisibles : un épisode réussi est d'abord un épisode où le bras s'arrête peu. L'ouverture commandée de la pince y varie davantage : le téléopérateur saisit et relâche sans doute un objet. C'est ce qu'on observe sur les vidéos. Un échec ressemble plus souvent à un bras qui attend, ou qui bouge sans que la pince n'agisse." else ""`
 
 Dans le GAM, leurs effets sont courbes (degrés de liberté effectifs de `r words(dec(edf, 1))`), mais le gain par rapport aux effets linéaires reste modeste (section 2.4).
 
