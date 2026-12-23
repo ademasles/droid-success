@@ -2,6 +2,14 @@
 
 Une entrée par décision, la plus récente en haut : date, décision, raison, qui.
 
+## 21/12/2026 (T06, T07, T08, T10)
+
+- Correction : `quantitative_vars()` renvoyait aussi `fold` après `add_split()`. Les modèles T11 et T13 avaient donc le numéro de pli comme variable explicative. `fold` est exclu dans `R/donnees.R`, un test le vérifie. T11 et T13 sont à relancer. (Nadim)
+- `grip_mean` et `pos_grip_mean` sont la même colonne. On garde les 74 variables de la fiche ; dans la logistique complète, un coefficient est donc non estimable (NA). (Nadim)
+- T07 : test de Welch par variable, Holm et Bonferroni pour le FWER, Benjamini-Hochberg pour le FDR ; taille de l'écart en différence standardisée. Laboratoires comparés deux à deux par un test de proportions. (Nadim)
+- T08 : la PLS-DA donne un score ; pour l'entropie croisée, il est transformé en probabilité par une logistique à une variable ajustée sur les plis d'apprentissage. Nombre de composantes (1 à 20) et sPLS-DA (5, 10, 20 ou 40 variables, 1 ou 2 composantes) choisis par la validation croisée de T05. Pas de sous-échantillon : le calcul tient en 3 minutes. (Nadim)
+- T10 : sélection pas à pas ascendante depuis « laboratoire + tâche », par AIC et par BIC, faite une fois sur tout l'apprentissage ; le modèle choisi est réajusté sur chaque pli (erreur de VC un peu optimiste, dit dans le rapport). Stabilité : sélection BIC refaite sur chaque jeu de quatre plis. (Nadim)
+
 ## 14/12/2026 (T09)
 
 - La catégorie de tâche manque exactement pour les épisodes non rattachés à une fiche d'origine (26 409). Le manque dépend du laboratoire et du succès (rapport de cotes 2,5 à laboratoire et trajectoire égaux). Pas MCAR ; MAR ou MNAR indécidable.
